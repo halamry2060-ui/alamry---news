@@ -1,0 +1,1225 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>العامري نيوز | ALAMRY NEWS — الإعلام الزراعي.. معرفة وإنتاج وتنمية</title>
+  <link rel="icon" type="image/png" href="logo-alamry.png" />
+  <link rel="apple-touch-icon" href="logo-alamry.png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              green: '#1B5E20',
+              greenLight: '#2E7D32',
+              greenDark: '#124116',
+              gold: '#D4AF37',
+              goldLight: '#E8CC6B',
+              bg: '#F4F7F4'
+            }
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #F4F7F4;
+      color: #1F2937;
+      scroll-behavior: smooth;
+    }
+
+    /* Ticker Animation for RTL */
+    .ticker-wrap {
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+    }
+    .ticker-content {
+      display: inline-flex;
+      gap: 3rem;
+      animation: ticker-rtl 32s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-content {
+      animation-play-state: paused;
+    }
+    @keyframes ticker-rtl {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* Custom Scrollbar for horizontal nav on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle Hero Overlay */
+    .hero-gradient {
+      background: linear-gradient(135deg, rgba(18, 65, 22, 0.94) 0%, rgba(27, 94, 32, 0.85) 60%, rgba(212, 175, 55, 0.25) 100%);
+    }
+
+    /* Active nav button */
+    .nav-btn.active {
+      background-color: #1B5E20;
+      color: #FFFFFF;
+      border-bottom: 3px solid #D4AF37;
+    }
+
+    /* Modal Animation */
+    .modal-fade {
+      animation: fadeInScale 0.2s ease-out forwards;
+    }
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body class="bg-brand-bg text-gray-800 antialiased overflow-x-hidden">
+
+  <!-- ================= 1. TOP BAR ================= -->
+  <div class="bg-brand-greenDark text-white text-xs sm:text-sm border-b border-brand-gold/40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+      <!-- Date & Breaking Label -->
+      <div class="flex items-center justify-between lg:justify-start gap-3">
+        <span id="current-date" class="text-brand-goldLight font-semibold flex items-center gap-1.5 whitespace-nowrap">
+          <i class="fa-regular fa-calendar-days"></i>
+          <span>جارٍ تحميل التاريخ...</span>
+        </span>
+        <span class="bg-brand-gold text-brand-greenDark font-bold px-2.5 py-0.5 rounded-full text-xs whitespace-nowrap flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
+          تنبيهات زراعية
+        </span>
+      </div>
+
+      <!-- Moving Ticker -->
+      <div class="ticker-wrap flex-1 mx-0 lg:mx-4 bg-white/10 rounded-full px-3 py-1">
+        <div class="ticker-content text-gray-100 font-medium">
+          <span>🌾 تنبيه موسمي: أفضل مواعيد التقليم الشتوي لأشجار الفاكهة المتساقطة في صعيد مصر تبدأ من منتصف ديسمبر.</span>
+          <span>💧 إرشاد مائي: التحول للري بالتنقيط يرفع كفاءة التسميد ويوفر حتى 40% من مياه الري في البساتين.</span>
+          <span>🎓 التعليم الزراعي: انطلاق ورش الجدارات المهنية لطلاب المدارس الزراعية في سوهاج حول الإدارة المتكاملة للآفات.</span>
+          <span>📈 سوق الزراعة: استقرار ملحوظ في أسعار الفول البلدي والقمح، وتحسن في أسعار الموالح للتصدير.</span>
+        </div>
+      </div>
+
+      <!-- Social Links -->
+      <div class="hidden sm:flex items-center gap-2 justify-end">
+        <span class="text-gray-300 text-xs ml-1">تابعنا:</span>
+        <a href="#footer" title="فيسبوك" class="w-7 h-7 rounded-full bg-white/10 hover:bg-brand-gold hover:text-brand-greenDark flex items-center justify-center transition"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+        <a href="#videos-section" title="يوتيوب" class="w-7 h-7 rounded-full bg-white/10 hover:bg-brand-gold hover:text-brand-greenDark flex items-center justify-center transition"><i class="fa-brands fa-youtube text-xs"></i></a>
+        <a href="#footer" title="إنستجرام" class="w-7 h-7 rounded-full bg-white/10 hover:bg-brand-gold hover:text-brand-greenDark flex items-center justify-center transition"><i class="fa-brands fa-instagram text-xs"></i></a>
+        <a href="#videos-section" title="تيك توك" class="w-7 h-7 rounded-full bg-white/10 hover:bg-brand-gold hover:text-brand-greenDark flex items-center justify-center transition"><i class="fa-brands fa-tiktok text-xs"></i></a>
+        <a href="#ask-expert-section" title="واتساب" class="w-7 h-7 rounded-full bg-emerald-600 hover:bg-brand-gold hover:text-brand-greenDark flex items-center justify-center transition"><i class="fa-brands fa-whatsapp text-xs"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BRAND HEADER ================= -->
+  <header class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <!-- Logo & Tagline -->
+      <a href="#" class="flex items-center gap-3 group">
+        <img src="logo-alamry.png" alt="شعار العامري نيوز" class="w-20 h-20 sm:w-24 sm:h-24 object-contain shrink-0 group-hover:scale-105 transition" width="96" height="96" />
+        <div>
+          <div class="flex items-baseline gap-2 flex-wrap">
+            <h1 class="text-2xl sm:text-3xl font-black text-brand-green tracking-tight">العامري نيوز</h1>
+            <span class="text-xs sm:text-sm font-bold text-brand-gold bg-brand-green/5 border border-brand-gold/40 px-2 py-0.5 rounded-md">ALAMRY NEWS</span>
+          </div>
+          <p class="text-xs sm:text-sm font-semibold text-gray-600 mt-0.5">الإعلام الزراعي.. معرفة وإنتاج وتنمية</p>
+        </div>
+      </a>
+
+      <!-- Quick Action Search & CTA -->
+      <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+        <div class="relative flex-1 sm:w-64">
+          <input id="global-search" type="text" placeholder="ابحث في المقالات والأدلة..." class="w-full bg-brand-bg border border-gray-300 focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 rounded-xl py-2.5 pr-10 pl-3 text-sm outline-none transition" />
+          <i class="fa-solid fa-magnifying-glass text-gray-400 absolute right-3.5 top-3"></i>
+        </div>
+        <a href="#ask-expert-section" class="bg-brand-green hover:bg-brand-greenDark text-white font-bold px-4 py-2.5 rounded-xl text-sm shadow-sm flex items-center gap-2 whitespace-nowrap transition border-b-2 border-brand-gold">
+          <i class="fa-solid fa-user-doctor text-brand-gold"></i>
+          <span>اسأل الخبير</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 2. STICKY NAVBAR (9 SECTIONS) ================= -->
+  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-md border-b border-brand-gold/30">
+    <div class="max-w-7xl mx-auto px-2 sm:px-6">
+      <div id="sections-nav" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1.5">
+        <!-- Buttons injected dynamically by JS -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= 3. HERO SECTION ================= -->
+  <section class="relative overflow-hidden bg-brand-greenDark text-white">
+    <!-- Subtle Geometric Pattern -->
+    <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#D4AF37 1.5px, transparent 1.5px); background-size: 24px 24px;"></div>
+    <div class="hero-gradient relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14 lg:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Main Featured Story -->
+        <div class="lg:col-span-8 space-y-4">
+          <div class="inline-flex items-center gap-2 bg-brand-gold/20 border border-brand-gold/60 text-brand-goldLight px-3 py-1 rounded-full text-xs sm:text-sm font-bold">
+            <i class="fa-solid fa-award"></i>
+            <span>التقرير الرئيسي | التعليم الزراعي وبساتين الفاكهة</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl lg:text-[2.6rem] font-black leading-tight text-white">
+            تطوير بساتين الفاكهة وربط طلاب المدارس الزراعية بمبادرات الاستدامة والذكاء الاصطناعي في صعيد مصر
+          </h2>
+          <p class="text-gray-100 text-sm sm:text-base lg:text-lg leading-relaxed max-w-3xl">
+            من قلب المزارع النموذجية والمدارس الزراعية، ترصد منصة <strong class="text-brand-goldLight">العامري نيوز</strong> أحدث برامج التدريب العملي على التقليم الشتوي، والري بالتنقيط الموفر للمياه، واستخدام المستشعرات الذكية لرفع إنتاجية الفدان وجودة المحاصيل التصديرية.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="#ask-expert-section" class="bg-brand-gold hover:bg-brand-goldLight text-brand-greenDark font-extrabold px-6 py-3 rounded-xl shadow-lg flex items-center gap-2 transition transform hover:-translate-y-0.5">
+              <i class="fa-solid fa-stethoscope"></i>
+              <span>استشر الخبير الآن</span>
+            </a>
+            <a href="#market-section" class="bg-white/15 hover:bg-white/25 text-white border border-white/40 font-bold px-6 py-3 rounded-xl flex items-center gap-2 transition">
+              <i class="fa-solid fa-chart-line text-brand-gold"></i>
+              <span>أسعار سوق الزراعة</span>
+            </a>
+            <button onclick="openArticleModalById(1)" class="text-brand-goldLight hover:text-white font-bold px-3 py-2 text-sm flex items-center gap-1.5 underline underline-offset-4">
+              <span>اقرأ التقرير الكامل</span>
+              <i class="fa-solid fa-arrow-left text-xs"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Stats Card -->
+        <div class="lg:col-span-4">
+          <div class="bg-white/10 backdrop-blur-md border border-brand-gold/40 rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
+            <h3 class="text-brand-gold font-extrabold text-lg flex items-center gap-2 border-b border-white/15 pb-3">
+              <i class="fa-solid fa-seedling"></i>
+              <span>نبض العامري نيوز اليوم</span>
+            </h3>
+            <div class="grid grid-cols-2 gap-3 text-center">
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-2xl font-black text-brand-goldLight">+9</div>
+                <div class="text-xs text-gray-200 mt-0.5">أقسام متخصصة</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-2xl font-black text-brand-goldLight" id="hero-consult-count">0</div>
+                <div class="text-xs text-gray-200 mt-0.5">استشارة مجاب عنها</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-2xl font-black text-white">24/7</div>
+                <div class="text-xs text-gray-200 mt-0.5">تغطية إرشادية</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3">
+                <div class="text-2xl font-black text-white">مباشر</div>
+                <div class="text-xs text-gray-200 mt-0.5">مؤشر سوق الزراعة</div>
+              </div>
+            </div>
+            <div class="bg-brand-greenDark/70 rounded-xl p-3 text-xs text-gray-100 flex items-center gap-2.5 border border-white/10">
+              <i class="fa-solid fa-bell text-brand-gold text-base"></i>
+              <span>تذكير: راجع جدول أسعار الأسمدة والمحاصيل المحدّث صباح اليوم في قسم <strong>سوق الزراعة</strong>.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. DYNAMIC CONTENT GRID ================= -->
+  <main id="content-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+    <!-- Section Title & Filter Bar -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-4 border-b-2 border-brand-green/15">
+      <div>
+        <div class="flex items-center gap-2 text-brand-gold font-bold text-sm mb-1">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>منصة المحتوى الزراعي المتكامل</span>
+        </div>
+        <h2 id="active-section-title" class="text-2xl sm:text-3xl font-black text-brand-green">الأخبار الزراعية والتقارير</h2>
+        <p id="active-section-desc" class="text-sm text-gray-600 mt-1">أحدث المستجدات الرسمية والميدانية في القطاع الزراعي المصري والعربي.</p>
+      </div>
+      <div class="flex items-center gap-2 text-sm">
+        <span class="text-gray-500">عدد المقالات المعروضة:</span>
+        <span id="articles-count" class="bg-brand-green text-white font-bold px-3 py-1 rounded-full">0</span>
+      </div>
+    </div>
+
+    <!-- Articles Grid -->
+    <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Cards injected dynamically by JS -->
+    </div>
+  </main>
+
+  <!-- ================= 5. AGRICULTURAL MARKET SECTION ================= -->
+  <section id="market-section" class="bg-white py-12 border-y border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 bg-brand-green/10 text-brand-green font-bold px-3 py-1 rounded-full text-xs mb-2">
+            <i class="fa-solid fa-scale-balanced"></i>
+            بيانات نموذجية استرشادية
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-brand-green">سوق الزراعة والأسعار</h2>
+          <p class="text-sm text-gray-600 mt-1">متابعة أسعار المحاصيل الزراعية، الأسمدة، البذور، ومنتجات الإنتاج الحيواني مع مؤشر التغير.</p>
+        </div>
+
+        <!-- Market Search & Filter -->
+        <div class="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto">
+          <div class="relative">
+            <input id="market-search" type="text" placeholder="ابحث عن سلعة أو محصول..." class="w-full sm:w-56 bg-brand-bg border border-gray-300 focus:border-brand-green rounded-xl py-2 pr-9 pl-3 text-sm outline-none" />
+            <i class="fa-solid fa-magnifying-glass text-gray-400 absolute right-3 top-2.5 text-sm"></i>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="filterMarket('الكل')" data-cat="الكل" class="market-cat-btn active bg-brand-green text-white px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">الكل</button>
+            <button onclick="filterMarket('محاصيل زراعية')" data-cat="محاصيل زراعية" class="market-cat-btn bg-brand-bg hover:bg-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">محاصيل</button>
+            <button onclick="filterMarket('أسمدة')" data-cat="أسمدة" class="market-cat-btn bg-brand-bg hover:bg-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">أسمدة</button>
+            <button onclick="filterMarket('بذور')" data-cat="بذور" class="market-cat-btn bg-brand-bg hover:bg-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">بذور</button>
+            <button onclick="filterMarket('إنتاج حيواني')" data-cat="إنتاج حيواني" class="market-cat-btn bg-brand-bg hover:bg-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">إنتاج حيواني</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Responsive Table -->
+      <div class="overflow-x-auto rounded-2xl border border-gray-200 shadow-sm">
+        <table class="w-full text-right border-collapse min-w-[640px]">
+          <thead class="bg-brand-green text-white text-sm">
+            <tr>
+              <th class="py-3.5 px-4 font-bold">الصنف / السلعة</th>
+              <th class="py-3.5 px-4 font-bold">الفئة</th>
+              <th class="py-3.5 px-4 font-bold">الوحدة</th>
+              <th class="py-3.5 px-4 font-bold">متوسط السعر (ج.م)</th>
+              <th class="py-3.5 px-4 font-bold">مؤشر التغير</th>
+              <th class="py-3.5 px-4 font-bold">آخر تحديث</th>
+            </tr>
+          </thead>
+          <tbody id="market-table-body" class="divide-y divide-gray-200 text-sm bg-white">
+            <!-- Market rows injected dynamically by JS -->
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-gray-500 mt-3 flex items-center gap-1.5">
+        <i class="fa-solid fa-circle-info text-brand-gold"></i>
+        <span>ملحوظة: الأسعار الموضحة استرشادية لأغراض العرض في النموذج الأولي وتختلف نسبيًا حسب المحافظة وجودة الصنف.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 6. ASK THE EXPERT SECTION ================= -->
+  <section id="ask-expert-section" class="py-12 bg-brand-bg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <span class="inline-flex items-center gap-1.5 bg-brand-gold/20 text-brand-greenDark font-bold px-3 py-1 rounded-full text-xs mb-2">
+          <i class="fa-solid fa-user-doctor"></i>
+          خدمة الإرشاد الزراعي التفاعلية
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-black text-brand-green">اسأل الخبير الزراعي</h2>
+        <p class="text-sm text-gray-600 mt-1">أرسل استفسارك أو صف الأعراض الظاهرة على المحصول مع إرفاق صورة ليتم توجيهها للمتخصصين والرد عليك برقم تذكرة متابعة.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Consultation Form -->
+        <div class="lg:col-span-6 bg-white rounded-2xl shadow-md border border-gray-200 p-6 sm:p-8">
+          <h3 class="text-lg font-extrabold text-brand-green mb-4 flex items-center gap-2 border-b border-gray-100 pb-3">
+            <i class="fa-solid fa-pen-to-square text-brand-gold"></i>
+            <span>نموذج إرسال استشارة جديدة</span>
+          </h3>
+
+          <form id="expert-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1.5">الاسم الكامل *</label>
+                <input id="exp-name" type="text" required placeholder="مثال: م. أحمد محمود" class="w-full bg-brand-bg border border-gray-300 focus:border-brand-green rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1.5">وسيلة التواصل (واتساب / بريد) *</label>
+                <input id="exp-contact" type="text" required placeholder="010xxxxxxxx أو بريدك" class="w-full bg-brand-bg border border-gray-300 focus:border-brand-green rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1.5">المحافظة *</label>
+                <select id="exp-gov" required class="w-full bg-brand-bg border border-gray-300 focus:border-brand-green rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                  <option value="">اختر المحافظة</option>
+                  <option>سوهاج</option>
+                  <option>قنا</option>
+                  <option>أسيوط</option>
+                  <option>الأقصر</option>
+                  <option>أسوان</option>
+                  <option>المنيا</option>
+                  <option>البحيرة</option>
+                  <option>الشرقية</option>
+                  <option>الدقهلية</option>
+                  <option>محافظة أخرى</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1.5">نوع المحصول / المجال *</label>
+                <select id="exp-crop" required class="w-full bg-brand-bg border border-gray-300 focus:border-brand-green rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                  <option value="">اختر المحصول أو المجال</option>
+                  <option>بساتين الفاكهة (عنب / مانجو / موالح / نخيل)</option>
+                  <option>محاصيل الخضر (طماطم / بطاطس / فلفل)</option>
+                  <option>المحاصيل الحقلية (قمح / ذرة / قصب سكر)</option>
+                  <option>النباتات الطبية والعطرية</option>
+                  <option>الإنتاج الحيواني والداجني</option>
+                  <option>مجال زراعي آخر</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1.5">وصف المشكلة الزراعية *</label>
+              <textarea id="exp-desc" rows="3" required placeholder="اشرح الأعراض (اصفرار أوراق، ذبول، بقع، ضعف إزهار، موعد آخر ري أو تسميد)..." class="w-full bg-brand-bg border border-gray-300 focus:border-brand-green rounded-xl px-3.5 py-2.5 text-sm outline-none resize-none"></textarea>
+            </div>
+
+            <!-- Image Upload (Up to 3 images with preview) -->
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1.5">إرفاق صور للمشكلة (حتى 3 صور - اختياري)</label>
+              <label for="exp-image" class="flex flex-col items-center justify-center border-2 border-dashed border-brand-green/40 hover:border-brand-gold bg-brand-bg rounded-xl p-4 cursor-pointer transition">
+                <i class="fa-solid fa-cloud-arrow-up text-2xl text-brand-green mb-1"></i>
+                <span id="upload-label-text" class="text-xs font-bold text-gray-700">اضغط هنا لاختيار حتى 3 صور من الهاتف أو الحاسوب</span>
+                <span class="text-[11px] text-gray-500 mt-0.5">يدعم JPG, PNG — معاينة فورية</span>
+                <input id="exp-image" type="file" accept="image/*" multiple class="hidden" />
+              </label>
+              <div id="image-preview-container" class="flex flex-wrap gap-2 mt-2.5"></div>
+            </div>
+
+            <button type="submit" class="w-full bg-brand-green hover:bg-brand-greenDark text-white font-extrabold py-3 rounded-xl shadow-md flex items-center justify-center gap-2 transition border-b-2 border-brand-gold">
+              <i class="fa-solid fa-paper-plane text-brand-gold"></i>
+              <span>إرسال الاستشارة للخبير</span>
+            </button>
+          </form>
+
+          <!-- Confirmation Box (Hidden by default) -->
+          <div id="expert-success" class="hidden mt-4 bg-emerald-50 border border-emerald-300 rounded-xl p-4 text-sm text-emerald-900">
+            <div class="flex items-start gap-2.5">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-xl mt-0.5"></i>
+              <div>
+                <div class="font-extrabold">تم تسجيل استشارتك بنجاح!</div>
+                <p class="mt-1">رقم التذكرة للمتابعة: <span id="ticket-number" class="font-black bg-emerald-200 px-2 py-0.5 rounded-md">#ALM-0000</span></p>
+                <p class="text-xs text-emerald-800 mt-1">أضيفت استشارتك الآن إلى قائمة الاستشارات في الجهة المقابلة، وسيتم الرد عليها من فريقنا المتخصص.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Latest Answered Consultations -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-brand-green flex items-center gap-2">
+              <i class="fa-solid fa-comments text-brand-gold"></i>
+              <span>أحدث الاستشارات المجاب عنها</span>
+            </h3>
+            <span class="text-xs font-bold bg-brand-green/10 text-brand-green px-2.5 py-1 rounded-full">محدّث فورًا</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="consult-search" type="search" placeholder="ابحث برقم التذكرة أو المحصول..." class="flex-1 bg-white border border-gray-300 focus:border-brand-green rounded-xl py-2.5 px-3 text-sm outline-none" />
+            <button id="refresh-consultations" type="button" class="bg-brand-green hover:bg-brand-greenDark text-white font-bold px-4 py-2.5 rounded-xl text-sm">تحديث الردود</button>
+          </div>
+          <p id="consult-status" class="text-xs text-gray-500" role="status">اضغط «تحديث الردود» لجلب أحدث الإجابات المعتمدة.</p>
+          <div id="consultations-list" class="space-y-4 max-h-[540px] overflow-y-auto pl-1">
+            <!-- Consultation cards injected dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. VIDEOS & FIELD REPORTS ================= -->
+  <section id="videos-section" class="py-12 bg-brand-greenDark text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="inline-flex items-center gap-1.5 bg-brand-gold text-brand-greenDark font-extrabold px-3 py-1 rounded-full text-xs mb-2">
+            <i class="fa-solid fa-video"></i>
+            قناة العامري نيوز المرئية
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black text-white">الفيديوهات والتقارير الميدانية</h2>
+          <p class="text-sm text-gray-200 mt-1">حلقات تعليمية سريعة، لقاءات مع خبراء الزراعة، وتقارير من داخل البساتين والمدارس الزراعية.</p>
+        </div>
+        <button onclick="openVideoModal(0)" class="bg-white/10 hover:bg-brand-gold hover:text-brand-greenDark border border-brand-gold/50 text-white font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2 w-fit transition">
+          <i class="fa-brands fa-youtube"></i>
+          <span>شاهد الحلقة المميزة</span>
+        </button>
+      </div>
+
+      <div id="videos-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Video cards injected dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 8. FOOTER ================= -->
+  <footer id="footer" class="bg-[#0C2C0F] text-gray-200 pt-12 pb-6 border-t-4 border-brand-gold">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/10">
+        <!-- Brand Bio -->
+        <div class="space-y-3">
+          <img src="logo-alamry.png" alt="شعار العامري نيوز" class="w-24 h-24 object-contain" width="96" height="96" />
+          <h3 class="text-2xl font-black text-white">العامري نيوز</h3>
+          <p class="text-brand-gold text-xs font-bold tracking-wide">ALAMRY NEWS</p>
+          <p class="text-sm text-gray-300 leading-relaxed">
+            منصة إعلامية زراعية رقمية متخصصة تهدف إلى خدمة المزارع والمهندس الزراعي وطلاب التعليم الزراعي بمحتوى علمي موثوق وتغطية ميدانية مستمرة.
+          </p>
+          <p class="text-xs text-brand-goldLight font-semibold">«الإعلام الزراعي.. معرفة وإنتاج وتنمية»</p>
+        </div>
+
+        <!-- Quick Sections -->
+        <div>
+          <h4 class="text-white font-extrabold mb-3 border-r-4 border-brand-gold pr-2.5">أقسام البوابة</h4>
+          <ul class="space-y-2 text-sm text-gray-300">
+            <li><a href="#content-section" onclick="selectSection('news')" class="hover:text-brand-gold transition">الأخبار الزراعية</a></li>
+            <li><a href="#content-section" onclick="selectSection('crops')" class="hover:text-brand-gold transition">المحاصيل الزراعية</a></li>
+            <li><a href="#content-section" onclick="selectSection('encyclopedia')" class="hover:text-brand-gold transition">الموسوعة الزراعية</a></li>
+            <li><a href="#content-section" onclick="selectSection('education')" class="hover:text-brand-gold transition">التعليم الزراعي</a></li>
+            <li><a href="#market-section" class="hover:text-brand-gold transition">سوق الزراعة</a></li>
+          </ul>
+        </div>
+
+        <!-- Social & Contact -->
+        <div>
+          <h4 class="text-white font-extrabold mb-3 border-r-4 border-brand-gold pr-2.5">منصات التواصل</h4>
+          <div class="flex flex-wrap gap-2 mb-4">
+            <a href="#" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-brand-gold hover:text-brand-greenDark flex items-center justify-center transition"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-brand-gold hover:text-brand-greenDark flex items-center justify-center transition"><i class="fa-brands fa-youtube"></i></a>
+            <a href="#" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-brand-gold hover:text-brand-greenDark flex items-center justify-center transition"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-brand-gold hover:text-brand-greenDark flex items-center justify-center transition"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="#" class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-brand-gold hover:text-brand-greenDark flex items-center justify-center transition"><i class="fa-brands fa-whatsapp"></i></a>
+          </div>
+          <p class="text-xs text-gray-400">البريد التحريري: editorial@alamrynews.com</p>
+        </div>
+
+        <!-- Newsletter -->
+        <div>
+          <h4 class="text-white font-extrabold mb-3 border-r-4 border-brand-gold pr-2.5">النشرة الزراعية الدورية</h4>
+          <p class="text-xs text-gray-300 mb-3">اشترك ليصلك ملخص أسبوعي بالتنبيهات الموسمية، أسعار المحاصيل، وأهم الإرشادات.</p>
+          <form id="newsletter-form" class="space-y-2">
+            <input id="newsletter-email" type="email" required placeholder="أدخل بريدك الإلكتروني أو رقم واتساب" class="w-full bg-white/10 border border-white/20 focus:border-brand-gold rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-400 outline-none" />
+            <button type="submit" class="w-full bg-brand-gold hover:bg-brand-goldLight text-brand-greenDark font-extrabold py-2.5 rounded-xl text-sm transition">
+              اشترك الآن مجانًا
+            </button>
+          </form>
+          <p id="newsletter-msg" class="hidden text-xs text-emerald-400 font-bold mt-2">تم اشتراكك بنجاح في نشرة العامري نيوز!</p>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
+        <p>© 2026 جميع الحقوق محفوظة لـ <strong class="text-brand-gold">العامري نيوز | ALAMRY NEWS</strong> — منصة إعلامية زراعية رقمية.</p>
+        <p>تم تصميم النموذج الأولي ليكون متوافقًا مع جميع الأجهزة.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= ARTICLE MODAL ================= -->
+  <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="modal-fade bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-brand-gold/40">
+      <div class="bg-brand-green text-white p-5 flex items-start justify-between gap-4 sticky top-0 z-10">
+        <div>
+          <span id="modal-category" class="inline-block bg-brand-gold text-brand-greenDark text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-2">تصنيف</span>
+          <h3 id="modal-title" class="text-lg sm:text-xl font-black leading-snug">عنوان المقال</h3>
+        </div>
+        <button onclick="closeArticleModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center shrink-0 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="flex items-center justify-between text-xs text-gray-500 border-b border-gray-100 pb-3">
+          <span id="modal-date"><i class="fa-regular fa-calendar ml-1"></i> التاريخ</span>
+          <span><i class="fa-solid fa-pen-nib ml-1 text-brand-gold"></i> هيئة تحرير العامري نيوز</span>
+        </div>
+        <div id="modal-visual" class="w-full h-44 rounded-xl flex items-center justify-center text-white text-5xl shadow-inner"></div>
+        <div id="modal-body" class="text-gray-700 leading-relaxed text-sm sm:text-base space-y-3"></div>
+        <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
+          <button onclick="closeArticleModal()" class="bg-brand-bg hover:bg-gray-200 text-gray-800 font-bold px-5 py-2 rounded-xl text-sm transition">إغلاق</button>
+          <a href="#ask-expert-section" onclick="closeArticleModal()" class="bg-brand-green hover:bg-brand-greenDark text-white font-bold px-5 py-2 rounded-xl text-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-user-doctor text-brand-gold"></i>
+            <span>اسأل خبيرًا حول هذا الموضوع</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VIDEO PREVIEW MODAL ================= -->
+  <div id="video-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="modal-fade bg-gray-900 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-brand-gold/50 text-white">
+      <div class="flex items-center justify-between p-4 border-b border-white/10">
+        <h3 id="video-modal-title" class="font-extrabold text-sm sm:text-base text-brand-goldLight">معاينة الحلقة</h3>
+        <button onclick="closeVideoModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="aspect-video bg-gradient-to-br from-brand-greenDark via-brand-green to-black flex flex-col items-center justify-center p-6 text-center relative">
+        <div class="w-20 h-20 rounded-full bg-brand-gold/20 border-2 border-brand-gold flex items-center justify-center mb-4 animate-pulse">
+          <i class="fa-solid fa-play text-3xl text-brand-gold mr-[-3px]"></i>
+        </div>
+        <p id="video-modal-desc" class="text-sm sm:text-base text-gray-100 max-w-md font-medium"></p>
+        <span class="mt-3 text-xs bg-white/10 px-3 py-1 rounded-full text-brand-goldLight">محاكاة مشغل فيديو تفاعلي — قناة العامري نيوز</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    // --- 1. Set Current Arabic Date ---
+    function initDate() {
+      const dateEl = document.getElementById('current-date');
+      try {
+        const now = new Date();
+        const formatted = now.toLocaleDateString('ar-EG', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+        dateEl.innerHTML = `<i class="fa-regular fa-calendar-days"></i><span>${formatted}</span>`;
+      } catch (e) {
+        dateEl.innerHTML = `<i class="fa-regular fa-calendar-days"></i><span>الإثنين 28 ديسمبر 2026</span>`;
+      }
+    }
+
+    // --- 2. Nine Sections Definition ---
+    const sections = [
+      { id: 'news', label: 'الأخبار الزراعية', icon: 'fa-newspaper', desc: 'أحدث المستجدات الرسمية والميدانية في القطاع الزراعي المصري والعربي.' },
+      { id: 'crops', label: 'المحاصيل الزراعية', icon: 'fa-apple-whole', desc: 'تقارير شاملة عن الفاكهة، الخضر، المحاصيل الحقلية، والنباتات الطبية والعطرية.' },
+      { id: 'encyclopedia', label: 'الموسوعة الزراعية', icon: 'fa-book-open', desc: 'أدلة علمية مبسطة للتقليم، التسميد، الري الحديث، ومكافحة الآفات.' },
+      { id: 'livestock', label: 'الإنتاج الحيواني والداجني', icon: 'fa-cow', desc: 'إرشادات تربية الماشية، الدواجن، الاستزراع السمكي، ومناحل العسل.' },
+      { id: 'ai', label: 'التكنولوجيا والذكاء الاصطناعي', icon: 'fa-microchip', desc: 'الزراعة الذكية، الاستشعار عن بُعد، وتطبيقات الذكاء الاصطناعي في الحقل.' },
+      { id: 'education', label: 'التعليم الزراعي', icon: 'fa-graduation-cap', desc: 'أخبار المدارس الزراعية، منظومة الجدارات المهنية، وقصص نجاح الطلاب.' },
+      { id: 'market', label: 'سوق الزراعة', icon: 'fa-chart-line', desc: 'مؤشر أسعار المحاصيل والمدخلات الزراعية (انتقال مباشر للجدول التفاعلي).', scrollTo: '#market-section' },
+      { id: 'expert', label: 'اسأل الخبير', icon: 'fa-user-doctor', desc: 'أرسل مشكلتك الزراعية وتابع الردود العلمية (انتقال مباشر للنموذج).', scrollTo: '#ask-expert-section' },
+      { id: 'videos', label: 'الفيديوهات والتقارير', icon: 'fa-video', desc: 'قناة العامري نيوز المرئية وتقارير الميدان (انتقال مباشر للمرئيات).', scrollTo: '#videos-section' }
+    ];
+
+    // --- 3. Rich Sample Articles Dataset ---
+    const articles = [
+      {
+        id: 1,
+        section: 'education',
+        category: 'التعليم الزراعي',
+        title: 'تطوير بساتين الفاكهة وربط طلاب المدارس الزراعية بمبادرات الاستدامة في الصعيد',
+        summary: 'تجربة ميدانية رائدة لتدريب الطلاب على التقليم الشتوي وإدارة الري الحديث داخل المزارع التعليمية وفق منظومة الجدارات المهنية.',
+        date: '28 ديسمبر 2026',
+        gradient: 'from-emerald-800 to-green-600',
+        icon: 'fa-graduation-cap',
+        content: 'تشهد المدارس الزراعية في صعيد مصر طفرة ملحوظة في ربط المناهج النظرية بالتطبيق الميداني داخل بساتين الفاكهة. وتُركز منظومة الجدارات المهنية على إكساب الطالب مهارات عملية تشمل تشخيص احتياجات الأشجار، وتنفيذ التقليم الشتوي السليم، وتشغيل شبكات الري بالتنقيط لتقليل الفاقد المائي. وقد أثبتت المتابعة الميدانية أن هذا التوجه يرفع من جاهزية الخريجين لسوق العمل الزراعي الحديث.'
+      },
+      {
+        id: 2,
+        section: 'news',
+        category: 'الأخبار الزراعية',
+        title: 'انطلاق حملة الإرشاد الشتوي لتعظيم إنتاجية القمح والمحاصيل الاستراتيجية',
+        summary: 'فرق إرشادية متنقلة تجوب القرى لتقديم توصيات التسميد المتوازن ومكافحة الصدأ الأصفر مبكرًا لضمان أعلى عائد للمزارعين.',
+        date: '28 ديسمبر 2026',
+        gradient: 'from-green-900 to-emerald-700',
+        icon: 'fa-wheat-awn',
+        content: 'أعلنت فرق الإرشاد الزراعي بدء جولاتها الميدانية المكثفة خلال الموسم الشتوي لمتابعة حقول القمح والمحاصيل الاستراتيجية. وتشمل الحملة عقد ندوات حقلية مباشرة مع المزارعين لشرح أهمية الري المتوازن، وتجنب الإفراط في التسميد الآزوتي، وسرعة الإبلاغ عن أي بؤر مبكرة للأمراض الفطرية.'
+      },
+      {
+        id: 3,
+        section: 'news',
+        category: 'الأخبار الزراعية',
+        title: 'توسع ملحوظ في اعتماد معايير الجودة التصديرية لمحاصيل الموالح والفراولة',
+        summary: 'برامج تتبع رقمي جديدة وتدريب المزارعين على متبقيات المبيدات تفتح أسواقًا أوروبية وعربية إضافية أمام الإنتاج المصري.',
+        date: '27 ديسمبر 2026',
+        gradient: 'from-amber-700 to-yellow-600',
+        icon: 'fa-truck-fast',
+        content: 'تواصل الصادرات الزراعية المصرية تحقيق معدلات تنافسية مرتفعة بفضل التوسع في منظومة التكويد والتتبع للمزارع. وتساعد هذه المنظومة في ضمان خلو الشحنات من متبقيات المبيدات، وهو ما يعزز ثقة الأسواق الدولية ويرفع العائد الاقتصادي للمزارعين والمصدرين.'
+      },
+      {
+        id: 4,
+        section: 'crops',
+        category: 'المحاصيل الزراعية',
+        title: 'خارطة زراعة الموالح والعنب: كيف تضاعف جودة الثمار قبل موسم الإزهار؟',
+        summary: 'دليل عملي لبساتين الفاكهة يركز على التسميد البوتاسي المتوازن وحماية البراعم من تقلبات الطقس الشتوية.',
+        date: '27 ديسمبر 2026',
+        gradient: 'from-orange-700 to-amber-600',
+        icon: 'fa-lemon',
+        content: 'تعتمد جودة ثمار الموالح والعنب بشكل كبير على المعاملات الزراعية المنفذة خلال فترة السكون وبداية تحرك العصارة. ويوصي خبراء البساتين بضبط برنامج التسميد العضوي والمعدني، مع الحفاظ على تهوية قلب الشجرة لتقليل فرص الإصابة بالأمراض الفطرية.'
+      },
+      {
+        id: 5,
+        section: 'crops',
+        category: 'المحاصيل الزراعية',
+        title: 'النباتات الطبية والعطرية: فرصة ذهبية للتصدير وزيادة دخل الحيازات الصغيرة',
+        summary: 'الكمون واليانسون والبردقوش تتصدر قائمة المحاصيل ذات القيمة المضافة العالية مع استهلاك منخفض لمياه الري.',
+        date: '26 ديسمبر 2026',
+        gradient: 'from-teal-800 to-emerald-600',
+        icon: 'fa-leaf',
+        content: 'تمثل النباتات الطبية والعطرية خيارًا استراتيجيًا لأصحاب الحيازات الصغيرة في صعيد مصر، نظرًا لارتفاع عائدها الاقتصادي مقارنة باحتياجاتها المائية المحدودة، وإمكانية تجفيفها وتعبئتها محليًا قبل التصدير.'
+      },
+      {
+        id: 6,
+        section: 'encyclopedia',
+        category: 'الموسوعة الزراعية',
+        title: 'الدليل العلمي للتقليم الشتوي: 5 أخطاء شائعة تقلل محصول البستان',
+        summary: 'تعرف على الزاوية الصحيحة للقطع، وتوقيت التطهير بعجينة بوردو، وكيفية الموازنة بين النمو الخضري والثمري.',
+        date: '25 ديسمبر 2026',
+        gradient: 'from-emerald-900 to-teal-700',
+        icon: 'fa-scissors',
+        content: 'يُعد التقليم الشتوي من أهم العمليات الفنية التي تحدد حجم المحصول في الموسم التالي. ومن أبرز الأخطاء الشائعة: التقليم الجائر الذي يحفز نموات خضرية غير مثمرة، وترك جروح القطع الكبيرة دون تطهير مما يعرض الأشجار للإصابة بالفطريات، وتأخير التقليم حتى انتفاخ البراعم.'
+      },
+      {
+        id: 7,
+        section: 'encyclopedia',
+        category: 'الموسوعة الزراعية',
+        title: 'برامج الري بالتنقيط والتسميد المذاب (Fertigation) لتوفير 40% من التكلفة',
+        summary: 'كيف توزع السماد بانتظام في منطقة الجذور الفعالة دون فقدان العناصر بالتطاير أو الغسيل الأرضي.',
+        date: '24 ديسمبر 2026',
+        gradient: 'from-cyan-800 to-blue-700',
+        icon: 'fa-droplet',
+        content: 'يتيح نظام التسميد مع مياه الري (Fertigation) تغذية النبات بجرعات صغيرة ومتكررة تتناسب مع عمره واحتياجاته الفعلية، مما يقلل الفاقد السمادي، ويحمي التربة من التملح، ويرفع كفاءة استخدام المياه بنسبة تصل إلى 40%.'
+      },
+      {
+        id: 8,
+        section: 'livestock',
+        category: 'الإنتاج الحيواني والداجني',
+        title: 'تحصين الماشية وإدارة التغذية الشتوية: خطوات عملية لحماية القطيع',
+        summary: 'توفير علائق متوازنة وتجديد التهوية داخل الحظائر يقي الأبقار والأغنام من انخفاض الإنتاج والأمراض التنفسية.',
+        date: '26 ديسمبر 2026',
+        gradient: 'from-stone-800 to-amber-800',
+        icon: 'fa-cow',
+        content: 'يحتاج المربي خلال فصل الشتاء إلى رفع كفاءة التغذية الطاقية للماشية لمواجهة برودة الطقس، مع تجنب الرطوبة الزائدة داخل الحظائر والحرص على الالتزام بجدول التحصينات الدورية المعتمد من الهيئة البيطرية.'
+      },
+      {
+        id: 9,
+        section: 'livestock',
+        category: 'الإنتاج الحيواني والداجني',
+        title: 'تربية نحل العسل في بساتين الفاكهة: فائدة مزدوجة للتلقيح والإنتاج',
+        summary: 'كيف تساهم خلايا النحل في رفع نسبة عقد الثمار داخل البساتين مع الحذر أثناء فترات الرش.',
+        date: '23 ديسمبر 2026',
+        gradient: 'from-yellow-700 to-amber-500',
+        icon: 'fa-bug',
+        content: 'يؤدي وجود مناحل النحل بالقرب من بساتين الفاكهة إلى زيادة كبيرة في معدلات التلقيح الخلطي وعقد الثمار، مما ينعكس إيجابًا على كمية وجودة المحصول، بشرط التنسيق الكامل لإيقاف أي مبيدات حشرية ضارة خلال فترة التزهير.'
+      },
+      {
+        id: 10,
+        section: 'ai',
+        category: 'التكنولوجيا والذكاء الاصطناعي',
+        title: 'المستشعرات الذكية وتصوير الدرون: كيف تكتشف إجهاد المحصول قبل ظهوره للعين؟',
+        summary: 'استخدام تحليل الصور الفضائية وحساسات رطوبة التربة يساعد المزارع على اتخاذ قرار الري والتسميد بدقة متناهية.',
+        date: '28 ديسمبر 2026',
+        gradient: 'from-indigo-900 to-emerald-800',
+        icon: 'fa-robot',
+        content: 'توفر تقنيات الذكاء الاصطناعي والاستشعار عن بُعد خرائط حرارية دقيقة للحقل تكشف مناطق نقص المياه أو بدايات الإصابة بالآفات قبل تفاقمها. وهذا يمكن المزارع من التدخل الموضعي السريع وتقليل تكاليف المبيدات والطاقة.'
+      },
+      {
+        id: 11,
+        section: 'ai',
+        category: 'التكنولوجيا والذكاء الاصطناعي',
+        title: 'تطبيقات الهاتف في تشخيص أمراض النبات: مستقبل الإرشاد الزراعي الرقمي',
+        summary: 'أدوات تحليل الصور الفورية تمنح المزارع والمهندس تشخيصًا أوليًا سريعًا وتوصية علمية موثوقة من الحقل مباشرة.',
+        date: '25 ديسمبر 2026',
+        gradient: 'from-slate-800 to-green-800',
+        icon: 'fa-mobile-screen-button',
+        content: 'أصبح بإمكان المزارع التقاط صورة لورقة مصابة والحصول على تحليل أولي لنوع الآفة أو نقص العنصر الغذائي خلال ثوانٍ، مما يدعم دور المهندس الزراعي ويسرّع عمليات المكافحة المتكاملة.'
+      },
+      {
+        id: 12,
+        section: 'education',
+        category: 'التعليم الزراعي',
+        title: 'مناهج الجدارات في المدارس الزراعية: قصص نجاح لطلاب أسسوا مشروعات صغيرة',
+        summary: 'نماذج شبابية حولت التدريب العملي على المشاتل وزراعة الأسطح إلى مصادر دخل مستدامة.',
+        date: '22 ديسمبر 2026',
+        gradient: 'from-green-800 to-lime-700',
+        icon: 'fa-seedling',
+        content: 'أتاحت برامج التدريب الميداني الحديثة لطلاب التعليم الزراعي فرصة تصميم وإدارة مشروعات مصغرة مثل إنتاج شتلات الخضر، ووحدات الكمبوست، مما عزز روح ريادة الأعمال الزراعية لدى الشباب.'
+      }
+    ];
+
+    // --- 4. Market Data ---
+    const marketItems = [
+      { name: 'القمح المحلي (إردب)', category: 'محاصيل زراعية', unit: 'إردب (150 كجم)', price: '2,150', trend: 'up', change: '+2.4%', updated: 'اليوم 10:30 ص' },
+      { name: 'الفول البلدي', category: 'محاصيل زراعية', unit: 'إردب', price: '4,850', trend: 'up', change: '+1.8%', updated: 'اليوم 10:30 ص' },
+      { name: 'البرتقال أبو سرة (جملة)', category: 'محاصيل زراعية', unit: 'كجم', price: '12.50', trend: 'down', change: '-3.1%', updated: 'اليوم 11:00 ص' },
+      { name: 'الطماطم (جملة السوق)', category: 'محاصيل زراعية', unit: 'قفص (20 كجم)', price: '140', trend: 'down', change: '-5.0%', updated: 'اليوم 09:45 ص' },
+      { name: 'سماد اليوريا (مدعم)', category: 'أسمدة', unit: 'شيكارة (50 كجم)', price: '264', trend: 'same', change: '0.0%', updated: 'اليوم 08:00 ص' },
+      { name: 'سماد نترات النشادر (حر)', category: 'أسمدة', unit: 'شيكارة (50 كجم)', price: '980', trend: 'up', change: '+1.5%', updated: 'اليوم 09:15 ص' },
+      { name: 'سوبر فوسفات محبب', category: 'أسمدة', unit: 'شيكارة (50 كجم)', price: '390', trend: 'same', change: '0.0%', updated: 'اليوم 08:30 ص' },
+      { name: 'تقاوي قمح معتمدة', category: 'بذور', unit: 'شيكارة (30 كجم)', price: '620', trend: 'up', change: '+3.2%', updated: 'اليوم 10:00 ص' },
+      { name: 'بذور طماطم هجين', category: 'بذور', unit: 'عبوة 1000 بذرة', price: '1,450', trend: 'up', change: '+0.9%', updated: 'أمس' },
+      { name: 'دواجن تسمين بيضاء (مزرعة)', category: 'إنتاج حيواني', unit: 'كجم', price: '76', trend: 'down', change: '-1.3%', updated: 'اليوم 11:15 ص' },
+      { name: 'علف دواجن بادي 23%', category: 'إنتاج حيواني', unit: 'طن', price: '21,500', trend: 'down', change: '-0.8%', updated: 'اليوم 10:00 ص' }
+    ];
+
+    // Consultations are loaded from the connected Google Apps Script endpoint.
+    let consultations = [];
+
+    // --- 6. Videos Data ---
+    const videos = [
+      {
+        title: 'أسرار التقليم الشتوي لأشجار الفاكهة في 5 خطوات عملية',
+        duration: '08:45',
+        views: '14.2K',
+        tag: 'حلقة تعليمية',
+        desc: 'جولة تطبيقية داخل البستان لشرح طريقة فتح قلب الشجرة واختيار الأفرع المثمرة والتطهير بعجينة بوردو.'
+      },
+      {
+        title: 'جولة داخل المدارس الزراعية: طلاب الجدارات وتطبيقات الري الحديث',
+        duration: '12:20',
+        views: '9.8K',
+        tag: 'تقرير ميداني',
+        desc: 'تغطية خاصة من العامري نيوز حول تدريب الطلاب على شبكات التنقيط وإنتاج شتلات الفاكهة عالية الجودة.'
+      },
+      {
+        title: 'كيف تستخدم هاتفك وتقنيات الذكاء الاصطناعي لاكتشاف آفات المحصول؟',
+        duration: '06:15',
+        views: '21.5K',
+        tag: 'الزراعة الذكية',
+        desc: 'شرح مبسط باللهجة المصرية لكيفية تصوير الأوراق المصابة وتفسير نتائج التشخيص الرقمي بدقة.'
+      }
+    ];
+
+    // --- Render Navigation Buttons ---
+    let activeSection = 'news';
+    function renderNav() {
+      const nav = document.getElementById('sections-nav');
+      nav.innerHTML = sections.map(sec => `
+        <button
+          onclick="selectSection('${sec.id}')"
+          data-sec="${sec.id}"
+          class="nav-btn ${sec.id === activeSection ? 'active' : 'text-gray-700 hover:bg-brand-bg'} flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition shrink-0"
+        >
+          <i class="fa-solid ${sec.icon} ${sec.id === activeSection ? 'text-brand-gold' : 'text-brand-green'}"></i>
+          <span>${sec.label}</span>
+        </button>
+      `).join('');
+    }
+
+    // --- Select Section Handler ---
+    function selectSection(id) {
+      const sec = sections.find(s => s.id === id);
+      if (!sec) return;
+
+      // If section jumps to dedicated interactive band
+      if (sec.scrollTo) {
+        const target = document.querySelector(sec.scrollTo);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      activeSection = id;
+      renderNav();
+      document.getElementById('active-section-title').textContent = sec.label;
+      document.getElementById('active-section-desc').textContent = sec.desc;
+      document.getElementById('global-search').value = '';
+      renderArticles(id, '');
+      document.getElementById('content-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // --- Render Articles Grid ---
+    function renderArticles(sectionFilter = 'news', searchQuery = '') {
+      const grid = document.getElementById('articles-grid');
+      let filtered = articles;
+
+      if (searchQuery.trim() !== '') {
+        const q = searchQuery.trim().toLowerCase();
+        filtered = articles.filter(a =>
+          a.title.toLowerCase().includes(q) ||
+          a.summary.toLowerCase().includes(q) ||
+          a.category.toLowerCase().includes(q)
+        );
+        document.getElementById('active-section-title').textContent = `نتائج البحث عن: "${searchQuery}"`;
+      } else {
+        filtered = articles.filter(a => a.section === sectionFilter);
+        // If only 1-2 items, keep UI rich and focused
+      }
+
+      document.getElementById('articles-count').textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-gray-200">
+            <i class="fa-solid fa-magnifying-glass text-4xl text-gray-300 mb-3"></i>
+            <p class="font-bold text-gray-600">لم يتم العثور على مقالات مطابقة لبحثك.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(article => `
+        <article class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-gray-200 flex flex-col transition transform hover:-translate-y-1 group">
+          <div class="h-40 bg-gradient-to-br ${article.gradient} relative flex items-center justify-center p-4">
+            <i class="fa-solid ${article.icon} text-6xl text-white/25 group-hover:scale-110 transition"></i>
+            <span class="absolute top-3 right-3 bg-brand-gold text-brand-greenDark text-xs font-extrabold px-3 py-1 rounded-full shadow">
+              ${article.category}
+            </span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="text-xs text-gray-500 mb-2 flex items-center gap-1.5">
+              <i class="fa-regular fa-calendar text-brand-gold"></i>
+              <span>${article.date}</span>
+            </div>
+            <h3 class="font-extrabold text-brand-greenDark text-base sm:text-lg leading-snug mb-2 group-hover:text-brand-green transition">
+              ${article.title}
+            </h3>
+            <p class="text-sm text-gray-600 leading-relaxed mb-4 flex-1">
+              ${article.summary}
+            </p>
+            <button onclick="openArticleModalById(${article.id})" class="w-full bg-brand-bg hover:bg-brand-green hover:text-white text-brand-green font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition">
+              <span>اقرأ المزيد</span>
+              <i class="fa-solid fa-arrow-left text-xs"></i>
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // --- Global Search Input ---
+    document.getElementById('global-search').addEventListener('input', (e) => {
+      const val = e.target.value;
+      if (val.trim() === '') {
+        selectSection(activeSection);
+      } else {
+        renderArticles(activeSection, val);
+      }
+    });
+
+    // --- Article Modal ---
+    function openArticleModalById(id) {
+      const article = articles.find(a => a.id === id);
+      if (!article) return;
+      document.getElementById('modal-category').textContent = article.category;
+      document.getElementById('modal-title').textContent = article.title;
+      document.getElementById('modal-date').innerHTML = `<i class="fa-regular fa-calendar ml-1"></i> ${article.date}`;
+      const visual = document.getElementById('modal-visual');
+      visual.className = `w-full h-44 rounded-xl flex items-center justify-center text-white text-6xl shadow-inner bg-gradient-to-br ${article.gradient}`;
+      visual.innerHTML = `<i class="fa-solid ${article.icon}"></i>`;
+      document.getElementById('modal-body').innerHTML = `
+        <p class="font-bold text-brand-greenDark">${article.summary}</p>
+        <p>${article.content}</p>
+      `;
+      const modal = document.getElementById('article-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeArticleModal() {
+      const modal = document.getElementById('article-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // --- Market Table Logic ---
+    let currentMarketCat = 'الكل';
+    function filterMarket(cat) {
+      currentMarketCat = cat;
+      document.querySelectorAll('.market-cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'market-cat-btn active bg-brand-green text-white px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition';
+        } else {
+          btn.className = 'market-cat-btn bg-brand-bg hover:bg-gray-200 text-gray-700 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition';
+        }
+      });
+      renderMarketTable();
+    }
+
+    document.getElementById('market-search').addEventListener('input', renderMarketTable);
+
+    function renderMarketTable() {
+      const tbody = document.getElementById('market-table-body');
+      const query = document.getElementById('market-search').value.trim().toLowerCase();
+
+      const filtered = marketItems.filter(item => {
+        const matchCat = currentMarketCat === 'الكل' || item.category === currentMarketCat;
+        const matchSearch = item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-gray-500">لا توجد سلع مطابقة لبحثك حاليًا.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        let trendBadge = '';
+        if (item.trend === 'up') {
+          trendBadge = `<span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full text-xs"><i class="fa-solid fa-arrow-trend-up"></i> ${item.change}</span>`;
+        } else if (item.trend === 'down') {
+          trendBadge = `<span class="inline-flex items-center gap-1 bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-full text-xs"><i class="fa-solid fa-arrow-trend-down"></i> ${item.change}</span>`;
+        } else {
+          trendBadge = `<span class="inline-flex items-center gap-1 bg-gray-100 text-gray-700 font-bold px-2.5 py-1 rounded-full text-xs"><i class="fa-solid fa-minus"></i> استقرار</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-brand-bg/70 transition">
+            <td class="py-3.5 px-4 font-extrabold text-brand-greenDark">${item.name}</td>
+            <td class="py-3.5 px-4"><span class="bg-brand-bg text-gray-700 px-2.5 py-1 rounded-md text-xs font-semibold">${item.category}</span></td>
+            <td class="py-3.5 px-4 text-gray-600">${item.unit}</td>
+            <td class="py-3.5 px-4 font-black text-brand-green">${item.price}</td>
+            <td class="py-3.5 px-4">${trendBadge}</td>
+            <td class="py-3.5 px-4 text-xs text-gray-500">${item.updated}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- Consultations: Google Sheets integration ---
+    // ضع هنا رابط Web App المنشور من Google Apps Script وينتهي عادةً بـ /exec
+    const GOOGLE_SHEET_URL = '';
+    let selectedImageFiles = [];
+    let consultationCache = [];
+
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+
+    function setConsultStatus(message, isError = false) {
+      const el = document.getElementById('consult-status');
+      if (!el) return;
+      el.textContent = message;
+      el.className = isError ? 'text-xs text-red-700' : 'text-xs text-gray-500';
+    }
+
+    function normalizeTicket(value) {
+      return String(value || '').trim().replace(/^#/, '').toUpperCase();
+    }
+
+    function renderConsultations(filterQuery = '') {
+      const list = document.getElementById('consultations-list');
+      const q = filterQuery.trim().toLowerCase();
+      const filtered = consultations.filter(c => {
+        const haystack = [c.ticket, c.name, c.gov, c.crop, c.question, c.answer]
+          .map(v => String(v || '').toLowerCase()).join(' ');
+        return !q || haystack.includes(q);
+      });
+      if (!filtered.length) {
+        list.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-sm text-gray-500 border border-gray-200">لا توجد ردود مطابقة حاليًا. يمكنك تحديث الردود أو البحث برقم التذكرة.</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(c => `
+        <article class="bg-white rounded-2xl p-5 shadow-sm border border-gray-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="bg-brand-green text-white text-[11px] font-bold px-2 py-0.5 rounded-md">${escapeHtml(c.ticket)}</span>
+              <span class="font-extrabold text-sm text-brand-greenDark">${escapeHtml(c.name || 'مستفيد')}</span>
+              <span class="text-xs text-gray-500">(${escapeHtml(c.gov || '')})</span>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${escapeHtml(c.status || 'تمت الإجابة')}</span>
+          </div>
+          <div class="text-xs font-bold text-brand-gold flex items-center gap-1"><i class="fa-solid fa-tag"></i><span>${escapeHtml(c.crop || '')}</span></div>
+          <p class="text-sm font-semibold text-gray-800 bg-brand-bg p-3 rounded-xl">س: ${escapeHtml(c.question || '')}</p>
+          <div class="text-xs sm:text-sm text-gray-700 leading-relaxed pr-3 border-r-4 border-brand-gold"><strong class="text-brand-green">${escapeHtml(c.expert || 'الخبير الزراعي')}:</strong> ${escapeHtml(c.answer || '')}</div>
+        </article>`).join('');
+    }
+
+    async function fetchAnsweredConsultations() {
+      if (!GOOGLE_SHEET_URL) {
+        setConsultStatus('لم يتم ربط Google Sheets بعد. أضف رابط Web App في GOOGLE_SHEET_URL.', true);
+        return false;
+      }
+      try {
+        const response = await fetch(GOOGLE_SHEET_URL, { method: 'GET', cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        const rows = Array.isArray(payload) ? payload : (payload.consultations || payload.data || []);
+        if (!Array.isArray(rows)) throw new Error('صيغة البيانات الراجعة غير صحيحة');
+        consultations = rows.filter(c => c && c.answer && (c.status === 'تمت الإجابة' || c.status === 'Answered'))
+          .map(c => ({
+            ticket: c.ticket || c.ticketNumber || '', name: c.name || '', gov: c.gov || '',
+            crop: c.crop || '', question: c.question || c.desc || '', answer: c.answer || '',
+            status: c.status || 'تمت الإجابة', expert: c.expert || 'الخبير الزراعي'
+          }));
+        renderConsultations(document.getElementById('consult-search').value);
+        setConsultStatus(`تم جلب ${consultations.length} استشارة معتمدة. آخر تحديث: ${new Date().toLocaleTimeString('ar-EG')}`);
+        const countEl = document.getElementById('hero-consult-count');
+        if (countEl) countEl.textContent = consultations.length;
+        return true;
+      } catch (error) {
+        console.error('Consultations refresh failed:', error);
+        setConsultStatus('تعذر جلب الردود. تحقق من رابط Apps Script وصلاحية النشر واتصال الإنترنت.', true);
+        return false;
+      }
+    }
+
+    document.getElementById('consult-search').addEventListener('input', e => renderConsultations(e.target.value));
+    document.getElementById('refresh-consultations').addEventListener('click', async function () {
+      this.disabled = true;
+      this.textContent = 'جارٍ التحديث...';
+      await fetchAnsweredConsultations();
+      this.disabled = false;
+      this.textContent = 'تحديث الردود';
+    });
+
+    function fileToCompressedDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        if (!file.type.startsWith('image/')) return reject(new Error('يُسمح بإرفاق الصور فقط.'));
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('تعذرت قراءة إحدى الصور.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('إحدى الصور غير صالحة.'));
+          img.onload = () => {
+            const maxSide = 1280;
+            const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('exp-image').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      if (files.length > 3) {
+        alert('يمكن إرفاق 3 صور فقط.');
+        e.target.value = '';
+        selectedImageFiles = [];
+        return;
+      }
+      if (files.some(f => !f.type.startsWith('image/'))) {
+        alert('يرجى اختيار ملفات صور فقط.');
+        e.target.value = '';
+        selectedImageFiles = [];
+        return;
+      }
+      selectedImageFiles = files;
+      const preview = document.getElementById('image-preview-container');
+      preview.innerHTML = '';
+      document.getElementById('upload-label-text').textContent = files.length ? `تم اختيار ${files.length} صورة` : 'اضغط هنا لاختيار حتى 3 صور من الهاتف أو الحاسوب';
+      files.forEach(file => {
+        const url = URL.createObjectURL(file);
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = 'معاينة الصورة المرفقة';
+        img.className = 'w-16 h-16 object-cover rounded-lg border border-brand-gold shadow-sm';
+        preview.appendChild(img);
+      });
+    });
+
+    function makeTicketNumber() {
+      const stamp = Date.now().toString(36).toUpperCase();
+      const random = Math.random().toString(36).slice(2, 6).toUpperCase();
+      return `AMN-${new Date().getFullYear()}-${stamp}-${random}`;
+    }
+
+    document.getElementById('expert-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!GOOGLE_SHEET_URL) {
+        alert('لم يتم إعداد رابط قاعدة البيانات بعد. لم تُرسل الاستشارة.');
+        return;
+      }
+      const button = e.target.querySelector('button[type="submit"]');
+      const originalButton = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جارٍ إرسال الاستشارة...</span>';
+      try {
+        const images = await Promise.all(selectedImageFiles.map(fileToCompressedDataUrl));
+        const ticket = makeTicketNumber();
+        const body = {
+          ticket, timestamp: new Date().toISOString(),
+          name: document.getElementById('exp-name').value.trim(),
+          contact: document.getElementById('exp-contact').value.trim(),
+          gov: document.getElementById('exp-gov').value,
+          crop: document.getElementById('exp-crop').value,
+          desc: document.getElementById('exp-desc').value.trim(),
+          images
+        };
+        const response = await fetch(GOOGLE_SHEET_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
+        if (!result || result.success !== true) throw new Error(result?.message || 'لم يؤكد الخادم حفظ الاستشارة');
+        document.getElementById('ticket-number').textContent = ticket;
+        document.getElementById('expert-success').classList.remove('hidden');
+        document.getElementById('expert-success').querySelector('.font-extrabold').textContent = 'تم استلام الاستشارة من الخادم بنجاح';
+        document.getElementById('expert-success').querySelector('.text-xs').textContent = 'احتفظ برقم التذكرة لمتابعة الرد بعد اعتماده.';
+        e.target.reset();
+        selectedImageFiles = [];
+        document.getElementById('image-preview-container').innerHTML = '';
+        document.getElementById('upload-label-text').textContent = 'اضغط هنا لاختيار حتى 3 صور من الهاتف أو الحاسوب';
+        setConsultStatus('تم إرسال الاستشارة بنجاح إلى قاعدة البيانات.');
+      } catch (error) {
+        console.error('Consultation submit failed:', error);
+        alert('لم نتمكن من تأكيد حفظ الاستشارة. لم يتم عرض رقم تذكرة على أنه مسجل. حاول مرة أخرى بعد التحقق من الاتصال وإعداد Apps Script.');
+      } finally {
+        button.disabled = false;
+        button.innerHTML = originalButton;
+      }
+    });
+
+    // --- Render Videos ---
+    function renderVideos() {
+      const grid = document.getElementById('videos-grid');
+      grid.innerHTML = videos.map((v, idx) => `
+        <div onclick="openVideoModal(${idx})" class="bg-white/10 hover:bg-white/15 border border-white/15 hover:border-brand-gold/70 rounded-2xl overflow-hidden cursor-pointer transition group flex flex-col">
+          <div class="h-44 bg-gradient-to-br from-brand-green to-black relative flex items-center justify-center">
+            <div class="w-16 h-16 rounded-full bg-brand-gold text-brand-greenDark flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+              <i class="fa-solid fa-play text-2xl mr-[-3px]"></i>
+            </div>
+            <span class="absolute top-3 right-3 bg-black/60 text-brand-goldLight text-xs font-bold px-2.5 py-1 rounded-full">${v.tag}</span>
+            <span class="absolute bottom-3 left-3 bg-black/70 text-white text-xs font-bold px-2 py-0.5 rounded-md">${v.duration}</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <h3 class="font-extrabold text-white text-base leading-snug mb-2 group-hover:text-brand-goldLight transition">${v.title}</h3>
+            <p class="text-xs text-gray-300 leading-relaxed flex-1">${v.desc}</p>
+            <div class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-xs text-gray-400">
+              <span><i class="fa-solid fa-eye ml-1 text-brand-gold"></i> ${v.views} مشاهدة</span>
+              <span class="text-brand-goldLight font-bold">تشغيل الحلقة</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openVideoModal(index) {
+      const v = videos[index];
+      if (!v) return;
+      document.getElementById('video-modal-title').textContent = `${v.tag}: ${v.title}`;
+      document.getElementById('video-modal-desc').textContent = v.desc;
+      const modal = document.getElementById('video-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVideoModal() {
+      const modal = document.getElementById('video-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // --- Newsletter Form ---
+    document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('newsletter-msg').classList.remove('hidden');
+      e.target.reset();
+    });
+
+    // --- Initialize Everything ---
+    window.addEventListener('DOMContentLoaded', () => {
+      initDate();
+      renderNav();
+      renderArticles('news', '');
+      renderMarketTable();
+      renderConsultations();
+      renderVideos();
+    });
+  </script>
+</body>
+</html>
+```
