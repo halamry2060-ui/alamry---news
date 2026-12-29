@@ -1,56 +1,644 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة تحرير العامري نيوز</title>
 <link rel="icon" href="./alamry-favicon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--green:#1b5e20;--dark:#124116;--gold:#d4af37;--bg:#f3f6f2}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Cairo,Arial,sans-serif;color:#203020}.top{background:linear-gradient(120deg,var(--dark),var(--green));color:white;padding:22px max(18px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.top h1{font-size:21px;margin:0}.top small{color:#e8dfb8}.wrap{max-width:1100px;margin:24px auto;padding:0 14px}.panel{background:white;border-radius:16px;padding:22px;box-shadow:0 5px 22px #163d1610;margin-bottom:18px}.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-weight:700;margin:10px 0 5px}input,textarea,select{width:100%;padding:12px;border:1px solid #d5dfd4;border-radius:10px;font:inherit;background:#fff}textarea{min-height:190px;resize:vertical}button{border:0;border-radius:10px;padding:11px 18px;font:700 14px Cairo;cursor:pointer;background:var(--green);color:white}button.secondary{background:#e8efe7;color:var(--dark)}button.danger{background:#a52d2d}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.muted{color:#657265;font-size:13px}.status{padding:10px 13px;border-radius:10px;background:#edf5ed;margin:12px 0}.article{border:1px solid #e3eae1;padding:14px;border-radius:12px;margin:10px 0;display:flex;gap:12px;align-items:center;justify-content:space-between}.article small{color:#687568}.article button{padding:7px 12px}.preview{max-width:110px;max-height:75px;border-radius:8px;object-fit:cover}@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:16px}.article{align-items:flex-start;flex-direction:column}.top h1{font-size:18px}}
-</style></head>
+:root {
+ --green:#1b5e20;
+ --dark:#124116;
+ --gold:#d4af37;
+ --bg:#f3f6f2;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:#203020;
+ font-family:Cairo,Arial,sans-serif
+}
+header{
+ background:linear-gradient(120deg,var(--dark),var(--green));
+ color:white;padding:20px;
+ display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;gap:10px
+}
+header h1{font-size:21px;margin:0}
+header a{color:white}
+.container{max-width:1100px;margin:25px auto;padding:0 14px}
+.panel{
+ background:white;border-radius:15px;padding:22px;
+ margin-bottom:18px;box-shadow:0 5px 20px #163d1610
+}
+.hidden{display:none!important}
+label{display:block;font-weight:bold;margin:12px 0 5px}
+input,textarea,select{
+ width:100%;padding:12px;border:1px solid #d5dfd4;
+ border-radius:9px;font:inherit;background:white
+}
+textarea{min-height:180px}
+button{
+ border:0;border-radius:9px;padding:11px 18px;
+ background:var(--green);color:white;
+ font:700 14px Cairo;cursor:pointer
+}
+button.secondary{background:#e8efe7;color:var(--dark)}
+button.danger{background:#a52d2d}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.status{
+ background:#edf5ed;padding:11px;border-radius:9px;
+ margin-top:12px;overflow-wrap:anywhere
+}
+.muted{color:#687568;font-size:13px}
+.article{
+ background:#fff;border:1px solid #e3eae1;
+ border-radius:10px;padding:13px;margin:10px 0;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap
+}
+.article small{color:#687568}
+.preview{max-width:100px;max-height:75px;object-fit:cover}
+@media(max-width:650px){
+ .grid{grid-template-columns:1fr}
+ .panel{padding:16px}
+ header h1{font-size:18px}
+}
+</style>
+</head>
+
 <body>
-<header class="top"><div><h1>العامري نيوز | لوحة التحرير</h1><small>الإعلام الزراعي.. معرفة وإنتاج وتنمية</small></div><a href="./" style="color:white">عرض الموقع</a></header>
-<main class="wrap">
-<section id="login" class="panel"><h2>دخول المسؤول</h2><p class="muted">سجّل الدخول بالبريد الذي أنشأته في Supabase Authentication.</p>
-<label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="editorial@alamrynews.com">
-<label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور">
-<div class="actions"><button id="loginBtn">تسجيل الدخول</button></div><div id="loginMsg" class="status" aria-live="polite">أدخل بيانات حساب المسؤول للمتابعة.</div></section>
+
+<header>
+ <div>
+  <h1>العامري نيوز | لوحة التحرير</h1>
+  <small>الإعلام الزراعي.. معرفة وإنتاج وتنمية</small>
+ </div>
+ <a href="./">عرض الموقع</a>
+</header>
+
+<main class="container">
+
+<!-- تسجيل الدخول -->
+<section id="login" class="panel">
+ <h2>دخول المسؤول</h2>
+ <p class="muted">سجل الدخول باستخدام حساب المسؤول.</p>
+
+ <label>البريد الإلكتروني</label>
+ <input id="email" type="email" autocomplete="username"
+ placeholder="البريد الإلكتروني">
+
+ <label>كلمة المرور</label>
+ <input id="password" type="password"
+ autocomplete="current-password" placeholder="كلمة المرور">
+
+ <div class="actions">
+  <button id="loginBtn">تسجيل الدخول</button>
+  <button type="button" class="secondary" id="recoveryBtn">
+   نسيت كلمة المرور؟
+  </button>
+ </div>
+
+ <div id="loginMsg" class="status" aria-live="polite">
+  أدخل بيانات حساب المسؤول.
+ </div>
+</section>
+
+<!-- استعادة كلمة المرور -->
+<section id="recoveryPanel" class="panel hidden">
+ <h2>تعيين كلمة مرور جديدة</h2>
+ <p class="muted">
+  اكتب كلمة مرور جديدة لا تقل عن 8 أحرف.
+ </p>
+
+ <label>كلمة المرور الجديدة</label>
+ <input id="newPassword" type="password"
+ minlength="8" autocomplete="new-password">
+
+ <div class="actions">
+  <button id="updatePasswordBtn">حفظ كلمة المرور</button>
+ </div>
+
+ <div id="recoveryMsg" class="status" aria-live="polite"></div>
+</section>
+
+<!-- لوحة الإدارة -->
 <section id="dashboard" class="hidden">
-<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">إدارة المقالات</h2><span id="who" class="muted"></span></div><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div><div id="appMsg" class="status" aria-live="polite">مرحبًا بك في لوحة التحرير.</div></div>
-<div class="panel"><h2 id="formTitle">إضافة مقال جديد</h2><input id="articleId" type="hidden">
-<label>عنوان المقال</label><input id="title" maxlength="180" placeholder="اكتب عنوانًا واضحًا للمقال">
-<div class="grid"><div><label>التصنيف</label><select id="category"><option value="">اختر التصنيف</option></select></div><div><label>أو أضف تصنيفًا جديدًا</label><div style="display:flex;gap:7px"><input id="newCategory" placeholder="اسم التصنيف"><button type="button" id="addCategory">إضافة</button></div></div></div>
-<label>ملخص المقال</label><textarea id="excerpt" style="min-height:85px" placeholder="ملخص موجز يظهر في بطاقات الأخبار"></textarea>
-<label>نص المقال</label><textarea id="content" placeholder="اكتب نص المقال هنا..."></textarea>
-<label>صورة المقال</label><input id="image" type="file" accept="image/jpeg,image/png,image/webp">
-<div class="muted">الصور المدعومة: JPG وPNG وWebP، بحد أقصى 5 ميجابايت.</div>
-<div class="grid"><div><label>حالة المقال</label><select id="status"><option value="draft">مسودة</option><option value="published">نشر الآن</option></select></div><div><label>رابط مختصر (اختياري)</label><input id="slug" placeholder="مثال: زراعة-التفاح"></div></div>
-<div class="actions"><button id="saveBtn">حفظ المقال</button><button class="secondary" id="clearBtn">مقال جديد / تفريغ</button></div>
-</div>
-<div class="panel"><h2>المقالات المنشورة والمسودات</h2><div class="actions"><button class="secondary" id="refreshBtn">تحديث القائمة</button></div><div id="articlesList">جارٍ تحميل المقالات...</div></div>
+
+ <div class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+   <div>
+    <h2>إدارة المقالات</h2>
+    <span id="who" class="muted"></span>
+   </div>
+   <button class="secondary" id="logoutBtn">تسجيل الخروج</button>
+  </div>
+  <div id="appMsg" class="status"></div>
+ </div>
+
+ <!-- نموذج المقال -->
+ <div class="panel">
+  <h2 id="formTitle">إضافة مقال جديد</h2>
+
+  <input id="articleId" type="hidden">
+
+  <label>عنوان المقال</label>
+  <input id="title" maxlength="180" placeholder="عنوان المقال">
+
+  <div class="grid">
+   <div>
+    <label>التصنيف</label>
+    <select id="category">
+     <option value="">بدون تصنيف</option>
+    </select>
+   </div>
+
+   <div>
+    <label>إضافة تصنيف جديد</label>
+    <div style="display:flex;gap:7px">
+     <input id="newCategory" placeholder="اسم التصنيف">
+     <button type="button" id="addCategory">إضافة</button>
+    </div>
+   </div>
+  </div>
+
+  <label>ملخص المقال</label>
+  <textarea id="excerpt" style="min-height:85px"></textarea>
+
+  <label>نص المقال</label>
+  <textarea id="content" placeholder="اكتب المقال هنا..."></textarea>
+
+  <label>صورة المقال</label>
+  <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
+  <p class="muted">الصور المدعومة JPG وPNG وWebP، بحد أقصى 5 ميجابايت.</p>
+
+  <div class="grid">
+   <div>
+    <label>حالة المقال</label>
+    <select id="status">
+     <option value="draft">مسودة</option>
+     <option value="published">نشر الآن</option>
+    </select>
+   </div>
+
+   <div>
+    <label>الرابط المختصر (اختياري)</label>
+    <input id="slug" placeholder="رابط المقال">
+   </div>
+  </div>
+
+  <div class="actions">
+   <button id="saveBtn">حفظ المقال</button>
+   <button class="secondary" id="clearBtn">مقال جديد</button>
+  </div>
+ </div>
+
+ <!-- قائمة المقالات -->
+ <div class="panel">
+  <h2>المقالات المنشورة والمسودات</h2>
+  <button class="secondary" id="refreshBtn">تحديث القائمة</button>
+  <div id="articlesList">جارٍ تحميل المقالات...</div>
+ </div>
+
 </section>
 </main>
+
 <script>
-const SUPABASE_URL='https://qiqwfijxsjldfmtcyqpq.supabase.co';
-const SUPABASE_KEY='sb_publishable_HRDBq_WmdVLensQOgHyxkA_4DozB-An';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);
-function message(id,text){$(id).textContent=text}
-function slugify(s){return s.trim().toLowerCase().replace(/[ً-ٟ]/g,'').replace(/[^\u0600-\u06FFa-z0-9]+/g,'-').replace(/^-|-$/g,'')||('article-'+Date.now())}
-async function isAdmin(user){const {data,error}=await db.from('profiles').select('is_admin').eq('user_id',user.id).maybeSingle();if(error)throw error;return data?.is_admin===true}
-async function showDashboard(user){$('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('who').textContent=user.email||'';await loadCategories();await loadArticles()}
-async function loadCategories(){const {data,error}=await db.from('categories').select('id,name').order('name');if(error){message('appMsg','تعذر تحميل التصنيفات: '+error.message);return}const s=$('category');s.innerHTML='<option value="">بدون تصنيف</option>';(data||[]).forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;s.appendChild(o)})}
-async function loadArticles(){const box=$('articlesList');box.textContent='جارٍ التحميل...';const {data,error}=await db.from('articles').select('id,title,slug,status,created_at,image_url,categories(name)').order('created_at',{ascending:false});if(error){box.textContent='تعذر تحميل المقالات: '+error.message;return}box.innerHTML='';if(!data?.length){box.textContent='لا توجد مقالات بعد. ابدأ بإضافة أول مقال.';return}data.forEach(a=>{const row=document.createElement('div');row.className='article';const info=document.createElement('div');const title=document.createElement('strong');title.textContent=a.title;const meta=document.createElement('div');const small=document.createElement('small');small.textContent=(a.status==='published'?'منشور':'مسودة')+' • '+(a.categories?.name||'بدون تصنيف')+' • '+a.slug;meta.append(small);info.append(title,meta);if(a.image_url){const img=document.createElement('img');img.className='preview';img.src=a.image_url;img.alt='';row.append(img)}const actions=document.createElement('div');actions.className='actions';const edit=document.createElement('button');edit.className='secondary';edit.textContent='تعديل';edit.onclick=()=>editArticle(a.id);const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>deleteArticle(a.id,a.title);actions.append(edit,del);row.append(info,actions);box.append(row)})}
-async function saveArticle(){const title=$('title').value.trim(),content=$('content').value.trim();if(!title||!content){message('appMsg','أدخل عنوان المقال ونصه قبل الحفظ.');return}const {data:{user}}=await db.auth.getUser();if(!user){message('appMsg','انتهت الجلسة. سجّل الدخول مجددًا.');return}let image_url=null;const file=$('image').files[0];if(file){if(file.size>5*1024*1024){message('appMsg','حجم الصورة أكبر من 5 ميجابايت.');return}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){message('appMsg','نوع الصورة غير مدعوم.');return}const ext=file.name.split('.').pop().toLowerCase(),path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const {error:upErr}=await db.storage.from('article-images').upload(path,file,{upsert:false,contentType:file.type});if(upErr){message('appMsg','فشل رفع الصورة: '+upErr.message);return}image_url=db.storage.from('article-images').getPublicUrl(path).data.publicUrl}
-const slug=$('slug').value.trim()||slugify(title);const payload={title,slug,excerpt:$('excerpt').value.trim(),content,category_id:$('category').value?Number($('category').value):null,status:$('status').value,author_id:user.id,updated_at:new Date().toISOString(),published_at:$('status').value==='published'?new Date().toISOString():null};if(image_url)payload.image_url=image_url;
-const id=$('articleId').value;const result=id?await db.from('articles').update(payload).eq('id',Number(id)):await db.from('articles').insert(payload);if(result.error){message('appMsg','لم يتم حفظ المقال: '+result.error.message);return}message('appMsg',id?'تم تحديث المقال.':'تم حفظ المقال بنجاح.');clearForm();await loadArticles()}
-async function editArticle(id){const {data,error}=await db.from('articles').select('*').eq('id',id).single();if(error){message('appMsg',error.message);return}$('articleId').value=data.id;$('title').value=data.title;$('slug').value=data.slug;$('excerpt').value=data.excerpt||'';$('content').value=data.content||'';$('category').value=data.category_id||'';$('status').value=data.status;$('image').value='';$('formTitle').textContent='تعديل المقال';window.scrollTo({top:0,behavior:'smooth'})}
-async function deleteArticle(id,title){if(!confirm('هل تريد حذف المقال: '+title+'؟'))return;const {error}=await db.from('articles').delete().eq('id',id);if(error){message('appMsg','تعذر الحذف: '+error.message);return}message('appMsg','تم حذف المقال.');await loadArticles()}
-function clearForm(){$('articleId').value='';['title','slug','excerpt','content','newCategory'].forEach(id=>$(id).value='');$('category').value='';$('status').value='draft';$('image').value='';$('formTitle').textContent='إضافة مقال جديد'}
-$('loginBtn').onclick=async()=>{message('loginMsg','جارٍ التحقق...');const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){message('loginMsg','تعذر تسجيل الدخول: '+error.message);return}try{if(!await isAdmin(data.user)){await db.auth.signOut();message('loginMsg','هذا الحساب لا يملك صلاحية المسؤول.');return}message('loginMsg','تم تسجيل الدخول.');await showDashboard(data.user)}catch(e){message('loginMsg','تعذر التحقق من الصلاحية: '+e.message)}};
-$('logoutBtn').onclick=async()=>{await db.auth.signOut();$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');$('password').value='';message('loginMsg','تم تسجيل الخروج.')};
-$('saveBtn').onclick=saveArticle;$('clearBtn').onclick=clearForm;$('refreshBtn').onclick=async()=>{await loadCategories();await loadArticles()};
-$('addCategory').onclick=async()=>{const name=$('newCategory').value.trim();if(!name)return;const {error}=await db.from('categories').insert({name,slug:slugify(name)});if(error){message('appMsg','تعذر إضافة التصنيف: '+error.message);return}$('newCategory').value='';await loadCategories();message('appMsg','تمت إضافة التصنيف.')};
-(async()=>{const {data:{session}}=await db.auth.getSession();if(session?.user){try{if(await isAdmin(session.user))await showDashboard(session.user);else await db.auth.signOut()}catch(e){message('loginMsg','تعذر التحقق من الحساب: '+e.message)}}})();
-</script></body></html>
+/* إعداد الاتصال بقاعدة البيانات */
+const SUPABASE_URL =
+'https://qiqwfijxsjldfmtcyqpq.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_HRDBq_WmdVLensQOgHyxkA_4DozB-An';
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+function message(id,text){
+ $(id).textContent = text;
+}
+
+function slugify(s){
+ return s.trim().toLowerCase()
+ .replace(/[ً-ٟ]/g,'')
+ .replace(/[^\u0600-\u06FFa-z0-9]+/g,'-')
+ .replace(/^-|-$/g,'') || ('article-'+Date.now());
+}
+
+/* التحقق من صلاحية المسؤول */
+async function isAdmin(user){
+ const {data,error} = await db
+ .from('profiles')
+ .select('is_admin')
+ .eq('user_id',user.id)
+ .maybeSingle();
+
+ if(error) throw error;
+ return data?.is_admin === true;
+}
+
+/* إرسال رابط استعادة كلمة المرور */
+$('recoveryBtn').onclick = async()=>{
+ const email = $('email').value.trim();
+
+ if(!email){
+  message('loginMsg','اكتب بريدك الإلكتروني أولاً.');
+  return;
+ }
+
+ message('loginMsg','جارٍ إرسال رابط الاستعادة...');
+
+ const {error} = await db.auth.resetPasswordForEmail(email,{
+  redirectTo:
+  'https://halamry2060-ui.github.io/alamry---news/admin.html'
+ });
+
+ message(
+  'loginMsg',
+  error
+   ? 'تعذر الإرسال: '+error.message
+   : 'تم إرسال رابط الاستعادة. راجع بريدك الإلكتروني.'
+ );
+};
+
+/* حفظ كلمة المرور الجديدة */
+$('updatePasswordBtn').onclick = async()=>{
+ const password = $('newPassword').value;
+
+ if(password.length < 8){
+  message('recoveryMsg','استخدم 8 أحرف على الأقل.');
+  return;
+ }
+
+ message('recoveryMsg','جارٍ حفظ كلمة المرور...');
+
+ const {error} = await db.auth.updateUser({
+  password:password
+ });
+
+ if(error){
+  message('recoveryMsg','تعذر تغيير كلمة المرور: '+error.message);
+  return;
+ }
+
+ message('recoveryMsg','تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.');
+
+ $('recoveryPanel').classList.add('hidden');
+ $('login').classList.remove('hidden');
+ $('newPassword').value = '';
+};
+
+/* استقبال رابط استعادة كلمة المرور */
+db.auth.onAuthStateChange((event,session)=>{
+ if(event === 'PASSWORD_RECOVERY' && session){
+  $('login').classList.add('hidden');
+  $('dashboard').classList.add('hidden');
+  $('recoveryPanel').classList.remove('hidden');
+
+  message(
+   'recoveryMsg',
+   'تم التحقق من رابط الاستعادة. عيّن كلمة مرور جديدة.'
+  );
+ }
+});
+
+/* إظهار لوحة الإدارة */
+async function showDashboard(user){
+ $('login').classList.add('hidden');
+ $('recoveryPanel').classList.add('hidden');
+ $('dashboard').classList.remove('hidden');
+
+ $('who').textContent = user.email || '';
+
+ await loadCategories();
+ await loadArticles();
+}
+
+/* تحميل التصنيفات */
+async function loadCategories(){
+ const {data,error} = await db
+ .from('categories')
+ .select('id,name')
+ .order('name');
+
+ if(error){
+  message('appMsg','تعذر تحميل التصنيفات: '+error.message);
+  return;
+ }
+
+ const select = $('category');
+ select.innerHTML = '<option value="">بدون تصنيف</option>';
+
+ (data||[]).forEach(c=>{
+  const option = document.createElement('option');
+  option.value = c.id;
+  option.textContent = c.name;
+  select.appendChild(option);
+ });
+}
+
+/* تحميل المقالات */
+async function loadArticles(){
+ const box = $('articlesList');
+ box.textContent = 'جارٍ تحميل المقالات...';
+
+ const {data,error} = await db
+ .from('articles')
+ .select('id,title,slug,status,created_at,image_url,categories(name)')
+ .order('created_at',{ascending:false});
+
+ if(error){
+  box.textContent = 'تعذر تحميل المقالات: '+error.message;
+  return;
+ }
+
+ box.innerHTML = '';
+
+ if(!data?.length){
+  box.textContent = 'لا توجد مقالات حتى الآن.';
+  return;
+ }
+
+ data.forEach(a=>{
+  const row = document.createElement('div');
+  row.className = 'article';
+
+  const info = document.createElement('div');
+  const title = document.createElement('strong');
+  title.textContent = a.title;
+
+  const small = document.createElement('small');
+  small.textContent =
+   (a.status==='published'?'منشور':'مسودة')+
+   ' • '+(a.categories?.name||'بدون تصنيف');
+
+  info.append(title,document.createElement('br'),small);
+
+  if(a.image_url){
+   const img = document.createElement('img');
+   img.className = 'preview';
+   img.src = a.image_url;
+   img.alt = '';
+   row.append(img);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+
+  const edit = document.createElement('button');
+  edit.className = 'secondary';
+  edit.textContent = 'تعديل';
+  edit.onclick = ()=>editArticle(a.id);
+
+  const del = document.createElement('button');
+  del.className = 'danger';
+  del.textContent = 'حذف';
+  del.onclick = ()=>deleteArticle(a.id,a.title);
+
+  actions.append(edit,del);
+  row.append(info,actions);
+  box.append(row);
+ });
+}
+
+/* حفظ المقال */
+async function saveArticle(){
+ const title = $('title').value.trim();
+ const content = $('content').value.trim();
+
+ if(!title || !content){
+  message('appMsg','أدخل عنوان المقال ونصه قبل الحفظ.');
+  return;
+ }
+
+ const {data:{user}} = await db.auth.getUser();
+
+ if(!user){
+  message('appMsg','انتهت الجلسة. سجّل الدخول مجددًا.');
+  return;
+ }
+
+ let image_url = null;
+ const file = $('image').files[0];
+
+ if(file){
+  if(file.size > 5*1024*1024){
+   message('appMsg','حجم الصورة أكبر من 5 ميجابايت.');
+   return;
+  }
+
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+   message('appMsg','نوع الصورة غير مدعوم.');
+   return;
+  }
+
+  const ext = file.name.split('.').pop().toLowerCase();
+  const path = user.id+'/'+Date.now()+'-'+
+   Math.random().toString(36).slice(2)+'.'+ext;
+
+  const {error:upErr} = await db.storage
+   .from('article-images')
+   .upload(path,file,{
+    upsert:false,
+    contentType:file.type
+   });
+
+  if(upErr){
+   message('appMsg','فشل رفع الصورة: '+upErr.message);
+   return;
+  }
+
+  image_url = db.storage
+   .from('article-images')
+   .getPublicUrl(path).data.publicUrl;
+ }
+
+ const slug = $('slug').value.trim() || slugify(title);
+
+ const payload = {
+  title,
+  slug,
+  excerpt:$('excerpt').value.trim(),
+  content,
+  category_id:$('category').value
+   ? Number($('category').value) : null,
+  status:$('status').value,
+  author_id:user.id,
+  updated_at:new Date().toISOString(),
+  published_at:$('status').value==='published'
+   ? new Date().toISOString() : null
+ };
+
+ if(image_url) payload.image_url = image_url;
+
+ const id = $('articleId').value;
+
+ const result = id
+  ? await db.from('articles').update(payload).eq('id',Number(id))
+  : await db.from('articles').insert(payload);
+
+ if(result.error){
+  message('appMsg','لم يتم حفظ المقال: '+result.error.message);
+  return;
+ }
+
+ message('appMsg',id?'تم تحديث المقال.':'تم حفظ المقال بنجاح.');
+
+ clearForm();
+ await loadArticles();
+}
+
+/* تعديل مقال */
+async function editArticle(id){
+ const {data,error} = await db
+  .from('articles')
+  .select('*')
+  .eq('id',id)
+  .single();
+
+ if(error){
+  message('appMsg',error.message);
+  return;
+ }
+
+ $('articleId').value = data.id;
+ $('title').value = data.title;
+ $('slug').value = data.slug;
+ $('excerpt').value = data.excerpt || '';
+ $('content').value = data.content || '';
+ $('category').value = data.category_id || '';
+ $('status').value = data.status;
+ $('image').value = '';
+
+ $('formTitle').textContent = 'تعديل المقال';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* حذف مقال */
+async function deleteArticle(id,title){
+ if(!confirm('هل تريد حذف المقال: '+title+'؟')) return;
+
+ const {error} = await db
+  .from('articles')
+  .delete()
+  .eq('id',id);
+
+ if(error){
+  message('appMsg','تعذر الحذف: '+error.message);
+  return;
+ }
+
+ message('appMsg','تم حذف المقال.');
+ await loadArticles();
+}
+
+/* تفريغ النموذج */
+function clearForm(){
+ $('articleId').value = '';
+
+ ['title','slug','excerpt','content','newCategory']
+ .forEach(id=>$(id).value='');
+
+ $('category').value = '';
+ $('status').value = 'draft';
+ $('image').value = '';
+ $('formTitle').textContent = 'إضافة مقال جديد';
+}
+
+/* تسجيل الدخول */
+$('loginBtn').onclick = async()=>{
+ message('loginMsg','جارٍ التحقق...');
+
+ const {data,error} = await db.auth.signInWithPassword({
+  email:$('email').value.trim(),
+  password:$('password').value
+ });
+
+ if(error){
+  message('loginMsg','تعذر تسجيل الدخول: '+error.message);
+  return;
+ }
+
+ try{
+  if(!await isAdmin(data.user)){
+   await db.auth.signOut();
+   message('loginMsg','هذا الحساب لا يملك صلاحية المسؤول.');
+   return;
+  }
+
+  message('loginMsg','تم تسجيل الدخول.');
+  await showDashboard(data.user);
+
+ }catch(e){
+  message('loginMsg','تعذر التحقق من الصلاحية: '+e.message);
+ }
+};
+
+/* تسجيل الخروج */
+$('logoutBtn').onclick = async()=>{
+ await db.auth.signOut();
+
+ $('dashboard').classList.add('hidden');
+ $('recoveryPanel').classList.add('hidden');
+ $('login').classList.remove('hidden');
+ $('password').value = '';
+
+ message('loginMsg','تم تسجيل الخروج.');
+};
+
+/* إضافة تصنيف */
+$('addCategory').onclick = async()=>{
+ const name = $('newCategory').value.trim();
+
+ if(!name) return;
+
+ const {error} = await db.from('categories').insert({
+  name,
+  slug:slugify(name)
+ });
+
+ if(error){
+  message('appMsg','تعذر إضافة التصنيف: '+error.message);
+  return;
+ }
+
+ $('newCategory').value = '';
+ await loadCategories();
+ message('appMsg','تمت إضافة التصنيف.');
+};
+
+/* الأزرار */
+$('saveBtn').onclick = saveArticle;
+$('clearBtn').onclick = clearForm;
+$('refreshBtn').onclick = async()=>{
+ await loadCategories();
+ await loadArticles();
+};
+
+/* استعادة جلسة الدخول عند فتح اللوحة */
+(async()=>{
+ const {data:{session}} = await db.auth.getSession();
+
+ if(session?.user){
+  try{
+   if(await isAdmin(session.user)){
+    await showDashboard(session.user);
+   }else{
+    await db.auth.signOut();
+   }
+  }catch(e){
+   message('loginMsg','تعذر التحقق من الحساب: '+e.message);
+  }
+ }
+})();
+</script>
+
+</body>
+</html>
