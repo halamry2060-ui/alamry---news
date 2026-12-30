@@ -1249,15 +1249,21 @@ async function loadPublishedArticles() {
       e.target.reset();
     });
 
-    // --- Initialize Everything ---
-    window.addEventListener('DOMContentLoaded', () => {
-      initDate();
-      renderNav();
-      renderArticles('news', '');
-      renderMarketTable();
-      renderConsultations();
-      renderVideos();
-    });
+      
+    window.addEventListener('DOMContentLoaded', async () => {
+  initDate();
+  renderNav();
+  await loadPublishedArticles();
+  renderArticles('news', '');
+  renderMarketTable();
+  renderConsultations();
+  renderVideos();
+});
+    
+  
+    
+    
+    
   </script>
 </body>
 </html>
