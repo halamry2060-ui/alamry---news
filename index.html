@@ -829,6 +829,40 @@
       document.getElementById('content-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    // --- Load published articles from Supabase ---
+const NEWS_SUPABASE_URL = 'https://qiqwfijxsjldfmtcyqpq.supabase.co';
+const NEWS_SUPABASE_KEY = 'sb_publishable_HRDBq_WmdVLensQOgHyxkA_4DozB-An';
+const newsDb = window.supabase.createClient(NEWS_SUPABASE_URL, NEWS_SUPABASE_KEY);
+
+async function loadPublishedArticles() {
+  try {
+    const { data, error } = await newsDb
+      .from('articles')
+      .select('id,title,slug,excerpt,content,published_at,image_url,categories(name)')
+      .eq('status', 'published')
+      .order('published_at', { ascending: false });
+
+    if (error) throw error;
+    if (!Array.isArray(data) || data.length === 0) return;
+
+    articles = data.map((item) => ({
+      id: item.id,
+      section: 'news',
+      category: item.categories?.name || 'الأخبار الزراعية',
+      title: item.title || 'بدون عنوان',
+      summary: item.excerpt || '',
+      date: item.published_at
+        ? new Date(item.published_at).toLocaleDateString('ar-EG')
+        : '',
+      gradient: 'from-emerald-800 to-green-600',
+      icon: 'fa-newspaper',
+      content: item.content || '',
+      image_url: item.image_url || ''
+    }));
+  } catch (error) {
+    console.error('تعذر تحميل المقالات المنشورة:', error);
+  }
+}
     // --- Render Articles Grid ---
     function renderArticles(sectionFilter = 'news', searchQuery = '') {
       const grid = document.getElementById('articles-grid');
