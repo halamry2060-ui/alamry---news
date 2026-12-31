@@ -946,6 +946,39 @@ async function loadPublishedArticles() {
       }
     });
 
+    let currentSharedArticle = null;
+
+function getArticleShareUrl(article) {
+  return window.location.origin + window.location.pathname +
+    '?article=' + encodeURIComponent(article.id);
+}
+
+function shareArticle(platform) {
+  if (!currentSharedArticle) return;
+
+  const link = getArticleShareUrl(currentSharedArticle);
+  const title = currentSharedArticle.title || 'العامري نيوز';
+
+  const target = platform === 'facebook'
+    ? 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link)
+    : 'https://api.whatsapp.com/send?text=' + encodeURIComponent(title + ' ' + link);
+
+  window.open(target, '_blank');
+}
+
+async function copyArticleLink() {
+  if (!currentSharedArticle) return;
+
+  const link = getArticleShareUrl(currentSharedArticle);
+  const msg = document.getElementById('share-message');
+
+  try {
+    await navigator.clipboard.writeText(link);
+    msg.textContent = 'تم نسخ رابط المقال بنجاح.';
+  } catch (error) {
+    msg.textContent = 'تعذر النسخ. حاول فتح الموقع عبر اتصال آمن.';
+  }
+}
     // --- Article Modal ---
     function openArticleModalById(id) {
       const article = articles.find(a => a.id === id);
