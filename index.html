@@ -981,7 +981,7 @@ async function copyArticleLink() {
 }
     // --- Article Modal ---
     function openArticleModalById(id) {
-      const article = articles.find(a => a.id === id);
+      const article = articles.find(a => String(a.id) === String(id));
       if (!article) return;
       document.getElementById('modal-category').textContent = article.category;
       document.getElementById('modal-title').textContent = article.title;
