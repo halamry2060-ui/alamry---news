@@ -927,7 +927,7 @@ async function loadPublishedArticles() {
             <p class="text-sm text-gray-600 leading-relaxed mb-4 flex-1">
               ${article.summary}
             </p>
-            <button onclick="openArticleModalById(${article.id})" class="w-full bg-brand-bg hover:bg-brand-green hover:text-white text-brand-green font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition">
+            <button onclick="openArticleModalById('${article.id}')" class="w-full bg-brand-bg hover:bg-brand-green hover:text-white text-brand-green font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition">
               <span>اقرأ المزيد</span>
               <i class="fa-solid fa-arrow-left text-xs"></i>
             </button>
