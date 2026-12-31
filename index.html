@@ -1307,8 +1307,17 @@ document.getElementById('share-message').textContent = '';
   renderArticles('news', '');
   renderMarketTable();
   renderConsultations();
-  renderVideos();
-});
+      renderVideos();
+const requestedArticleId = new URLSearchParams(window.location.search).get('article');
+if (requestedArticleId) {
+  const requestedArticle = articles.find(
+    article => String(article.id) === String(requestedArticleId)
+  );
+  if (requestedArticle) {
+    openArticleModalById(requestedArticle.id);
+  }
+}
+    });
     
   
     
