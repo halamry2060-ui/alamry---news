@@ -983,6 +983,8 @@ async function copyArticleLink() {
     function openArticleModalById(id) {
       const article = articles.find(a => String(a.id) === String(id));
       if (!article) return;
+      currentSharedArticle = article;
+document.getElementById('share-message').textContent = '';
       document.getElementById('modal-category').textContent = article.category;
       document.getElementById('modal-title').textContent = article.title;
       document.getElementById('modal-date').innerHTML = `<i class="fa-regular fa-calendar ml-1"></i> ${article.date}`;
