@@ -31,6 +31,10 @@ to authenticated
 with check (
   bucket_id = 'article-videos'
   and (storage.foldername(name))[1] = auth.uid()::text
+  and exists (
+    select 1 from public.profiles p
+    where p.user_id = auth.uid() and p.is_admin = true
+  )
 );
 
 drop policy if exists "Admins can update article videos" on storage.objects;
@@ -40,10 +44,18 @@ to authenticated
 using (
   bucket_id = 'article-videos'
   and (storage.foldername(name))[1] = auth.uid()::text
+  and exists (
+    select 1 from public.profiles p
+    where p.user_id = auth.uid() and p.is_admin = true
+  )
 )
 with check (
   bucket_id = 'article-videos'
   and (storage.foldername(name))[1] = auth.uid()::text
+  and exists (
+    select 1 from public.profiles p
+    where p.user_id = auth.uid() and p.is_admin = true
+  )
 );
 
 drop policy if exists "Admins can delete article videos" on storage.objects;
@@ -53,4 +65,8 @@ to authenticated
 using (
   bucket_id = 'article-videos'
   and (storage.foldername(name))[1] = auth.uid()::text
+  and exists (
+    select 1 from public.profiles p
+    where p.user_id = auth.uid() and p.is_admin = true
+  )
 );
