@@ -699,7 +699,16 @@ async function scanUnusedMedia(){
   const heading=document.createElement('p');heading.textContent='عُثر على '+unused.length+' ملفًا لا يظهر ارتباطه بالمقالات. راجع كل ملف قبل الحذف.';out.append(heading);
   unused.forEach(item=>{
    const row=document.createElement('div');row.className='unused-media-item';
-   const details=document.createElement('div');const name=document.createElement('strong');name.textContent=item.type+' — '+item.path.split('/').pop();const meta=document.createElement('small');meta.textContent=item.bucket+' / '+item.path;details.append(name,meta);
+   const details=document.createElement('div');details.style.minWidth='0';
+   const name=document.createElement('strong');name.textContent=item.type+' — '+item.path.split('/').pop();
+   const meta=document.createElement('small');meta.textContent=item.bucket+' / '+item.path;
+   const previewLink=document.createElement('a');previewLink.href=item.url;previewLink.target='_blank';previewLink.rel='noopener noreferrer';previewLink.textContent='فتح الملف للمعاينة';previewLink.style.cssText='display:inline-block;margin-top:6px;color:#17551e;font-weight:700';
+   if(item.url&&item.type==='صورة'){
+    const preview=document.createElement('img');preview.src=item.url;preview.alt='معاينة '+name.textContent;preview.loading='lazy';preview.style.cssText='display:block;width:116px;height:76px;object-fit:cover;border-radius:7px;margin:7px 0';preview.onerror=()=>{preview.style.display='none';};details.append(preview);
+   }else if(item.url&&item.type==='فيديو'){
+    const preview=document.createElement('video');preview.src=item.url;preview.controls=true;preview.preload='metadata';preview.playsInline=true;preview.style.cssText='display:block;width:180px;max-width:100%;max-height:110px;margin:7px 0;background:#172018;border-radius:7px';details.append(preview);
+   }
+   details.append(name,meta,previewLink);
    const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='حذف هذا الملف';
    del.addEventListener('click',async()=>{
     const answer=confirm('تأكيد حذف هذا الملف نهائيًا؟\n'+item.path+'\nسيتم إعادة فحص ارتباطه بالمقالات قبل الحذف.');
