@@ -92,6 +92,20 @@
       from { opacity: 0; transform: scale(0.96); }
       to { opacity: 1; transform: scale(1); }
     }
+
+    /* Professional editorial article typography */
+    #modal-body.article-content { direction:rtl; text-align:right; line-height:2.15; color:#26352a; font-size:16px; overflow-wrap:anywhere; }
+    #modal-body.article-content .article-lead { background:#f2f7f1; border-right:4px solid #D4AF37; border-radius:10px; padding:14px 16px; color:#124116; font-size:17px; font-weight:700; line-height:2; margin:0 0 22px; }
+    #modal-body.article-content .article-paragraph { margin:0 0 17px; text-align:justify; }
+    #modal-body.article-content h2 { color:#124116; font-size:22px; font-weight:800; line-height:1.7; margin:28px 0 13px; padding:0 13px 8px 0; border-right:4px solid #D4AF37; border-bottom:1px solid #e6eee5; }
+    #modal-body.article-content h3 { color:#1B5E20; font-size:18px; font-weight:800; margin:22px 0 10px; }
+    #modal-body.article-content ul, #modal-body.article-content ol { margin:8px 0 20px; padding-right:28px; padding-left:0; }
+    #modal-body.article-content li { margin:7px 0; padding-right:3px; }
+    #modal-body.article-content li::marker { color:#D4AF37; font-weight:800; }
+    #modal-body.article-content blockquote { margin:18px 0; padding:12px 17px; background:#faf8ef; border-right:4px solid #D4AF37; color:#536052; border-radius:8px; }
+    #modal-body.article-content hr { border:0; border-top:1px solid #dce6da; margin:24px 0; }
+    @media(max-width:640px) { #modal-body.article-content {font-size:15px;line-height:2} #modal-body.article-content h2 {font-size:19px} #modal-body.article-content h3 {font-size:17px} }
+
   </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   </head>
@@ -979,6 +993,62 @@ async function copyArticleLink() {
     msg.textContent = 'تعذر النسخ. حاول فتح الموقع عبر اتصال آمن.';
   }
 }
+    // Convert plain-text editorial input into safe, structured article HTML.
+    function escapeArticleHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[ch]));
+    }
+    function renderArticleContent(value) {
+      const lines = String(value ?? '').replace(/\r/g, '').split('\n');
+      const output = [];
+      let paragraph = [];
+      let listType = null;
+      const flushParagraph = () => {
+        if (paragraph.length) {
+          const text = paragraph.join(' ').trim();
+          if (text) output.push('<p class="article-paragraph">' + escapeArticleHtml(text) + '</p>');
+          paragraph = [];
+        }
+      };
+      const closeList = () => {
+        if (listType) { output.push('</' + listType + '>'); listType = null; }
+      };
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) { flushParagraph(); closeList(); continue; }
+        if (/^---+$/.test(line)) { flushParagraph(); closeList(); output.push('<hr>'); continue; }
+        if (/^##\s+/.test(line) || /^عنوان رئيسي\s*[:：]/.test(line)) {
+          flushParagraph(); closeList();
+          output.push('<h2>' + escapeArticleHtml(line.replace(/^##\s+|^عنوان رئيسي\s*[:：]\s*/,'')) + '</h2>');
+          continue;
+        }
+        if (/^#\s+/.test(line) || /^###\s+/.test(line) || /^عنوان فرعي\s*[:：]/.test(line)) {
+          flushParagraph(); closeList();
+          output.push('<h3>' + escapeArticleHtml(line.replace(/^#{1,3}\s+|^عنوان فرعي\s*[:：]\s*/,'')) + '</h3>');
+          continue;
+        }
+        if (/^>\s?/.test(line)) {
+          flushParagraph(); closeList();
+          output.push('<blockquote>' + escapeArticleHtml(line.replace(/^>\s?/,'')) + '</blockquote>');
+          continue;
+        }
+        const bullet = /^[-*•]\s+/.test(line);
+        const numbered = /^\d+[.)、-]\s+/.test(line);
+        if (bullet || numbered) {
+          flushParagraph();
+          const nextType = numbered ? 'ol' : 'ul';
+          if (listType !== nextType) { closeList(); output.push('<' + nextType + '>'); listType = nextType; }
+          output.push('<li>' + escapeArticleHtml(line.replace(bullet ? /^[-*•]\s+/ : /^\d+[.)、-]\s+/,'')) + '</li>');
+          continue;
+        }
+        closeList();
+        paragraph.push(line);
+      }
+      flushParagraph(); closeList();
+      return output.join('\n');
+    }
+
     // --- Article Modal ---
     function openArticleModalById(id) {
       const article = articles.find(a => String(a.id) === String(id));
@@ -994,8 +1064,8 @@ document.getElementById('share-message').textContent = '';
         ? `<img src="${article.image_url}" alt="${article.title}" class="w-full h-full object-cover" />`
         : `<i class="fa-solid ${article.icon}"></i>`;
       document.getElementById('modal-body').innerHTML = `
-        <p class="font-bold text-brand-greenDark">${article.summary}</p>
-        <div class="whitespace-pre-line leading-8">${article.content}</div>
+        ${article.summary ? '<p class="article-lead">' + escapeArticleHtml(article.summary) + '</p>' : ''}
+        <div class="article-content">${renderArticleContent(article.content)}</div>
         ${article.video_url ? `<div class="mt-6"><video id="article-video-player" class="w-full rounded-xl bg-black" controls playsinline webkit-playsinline preload="metadata" disablepictureinpicture="false" style="max-height:70vh;object-fit:contain"><source src="${article.video_url}" type="${/\\.webm($|[?#])/i.test(article.video_url) ? 'video/webm' : /\\.mov($|[?#])/i.test(article.video_url) ? 'video/quicktime' : 'video/mp4'}">عذرًا، لا يدعم متصفحك تشغيل هذا الفيديو.</video><p class="text-sm mt-2 text-gray-500">إذا لم يعمل الصوت، افتح الفيديو بملء الشاشة وتأكد من رفع مستوى صوت الوسائط في الهاتف.</p></div>` : ''}
       `;
       const articleVideo = document.getElementById('article-video-player');
