@@ -210,6 +210,11 @@
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
       #featured-news-zone{padding-top:42px!important;padding-bottom:24px!important}
+    #featured-news-grid>button:first-child h3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    #featured-news-grid>button:first-child p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    #featured-news-grid .featured-side-card h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    #featured-news-grid button:focus-visible{outline:3px solid #D4AF37;outline-offset:3px}
+    #featured-news-grid>button:first-child{isolation:isolate}
     #featured-news-zone h2{letter-spacing:-.7px}
     #featured-news-grid{align-items:stretch}
     #featured-news-grid>button:first-child{min-height:390px!important;border:1px solid rgba(255,255,255,.12)}
@@ -376,7 +381,7 @@
 
   <!-- EDITORIAL FEATURED NEWS -->
   <section id="featured-news-zone" class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-3">
-    <div class="flex items-center justify-between gap-3 mb-5"><div><span class="text-xs font-extrabold text-amber-700">اختيارات التحرير</span><h2 class="text-2xl sm:text-3xl font-black text-brand-greenDark mt-1">أهم الأخبار والتقارير</h2></div><a href="#content-section" class="text-sm font-bold text-brand-green">كل الأخبار <i class="fa-solid fa-arrow-left mr-1"></i></a></div>
+    <div class="flex items-end justify-between gap-3 mb-5"><div><span class="inline-flex items-center gap-2 text-xs font-extrabold text-amber-700"><i class="fa-solid fa-star"></i> اختيارات التحرير</span><h2 class="text-2xl sm:text-3xl font-black text-brand-greenDark mt-1">أهم الأخبار والتقارير</h2><p class="text-xs sm:text-sm text-gray-500 mt-1">أبرز الموضوعات المنشورة على منصة العامري نيوز</p></div><div class="flex flex-col items-end gap-2"><span id="featured-news-count" class="text-[11px] font-bold text-gray-500 bg-white border border-gray-200 rounded-full px-3 py-1">أحدث الموضوعات</span><a href="#content-section" class="text-sm font-bold text-brand-green whitespace-nowrap">كل الأخبار <i class="fa-solid fa-arrow-left mr-1"></i></a></div></div>
     <div id="featured-news-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5"><div class="lg:col-span-8 rounded-2xl bg-white border border-gray-200 p-6 text-gray-500">جارٍ تحميل أبرز الأخبار...</div></div>
   </section>
   <!-- ================= 4. DYNAMIC CONTENT GRID ================= -->
@@ -1560,6 +1565,8 @@ document.getElementById('share-message').textContent = '';
       const host = document.getElementById('featured-news-grid');
       if (!host) return;
       const picks = articles.slice(0, 4);
+      const countLabel = document.getElementById('featured-news-count');
+      if (countLabel) countLabel.textContent = articles.length + ' موضوع منشور';
       const safe = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       if (!picks.length) {
         host.innerHTML = '<div class="lg:col-span-12 rounded-2xl bg-white border border-gray-200 p-7 text-center text-gray-500">لا توجد أخبار منشورة حاليًا.</div>';
@@ -1580,7 +1587,7 @@ document.getElementById('share-message').textContent = '';
       host.innerHTML =
         '<button type="button" onclick="openArticleModalById(\'' + safe(lead.id) + '\')" class="lg:col-span-8 text-right group relative min-h-[300px] sm:min-h-[390px] rounded-2xl overflow-hidden bg-slate-900 shadow-lg">' +
           '<div class="absolute inset-0">' + media(lead) + '<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/5"></div></div>' +
-          '<div class="absolute bottom-0 right-0 left-0 p-5 sm:p-8 text-white"><span class="inline-flex rounded-full bg-amber-400 text-green-950 px-3 py-1 text-xs font-black mb-3">' + safe(lead.category) + '</span>' +
+          '<div class="absolute bottom-0 right-0 left-0 p-5 sm:p-8 text-white"><div class="flex flex-wrap items-center gap-2 mb-3"><span class="inline-flex rounded-full bg-amber-400 text-green-950 px-3 py-1 text-xs font-black">' + safe(lead.category) + '</span><span class="text-xs text-white/80"><i class="fa-regular fa-calendar ml-1"></i>' + safe(lead.date) + '</span><span class="text-[10px] font-black bg-red-600/90 text-white rounded-full px-2 py-1">الأبرز</span></div>' +
           '<h3 class="text-xl sm:text-3xl font-black leading-relaxed max-w-3xl">' + safe(lead.title) + '</h3>' +
           '<p class="text-sm sm:text-base text-white/85 leading-relaxed mt-2 max-w-3xl">' + safe(lead.summary) + '</p>' +
           '<span class="inline-flex items-center gap-2 text-amber-200 font-extrabold text-sm mt-4">اقرأ التقرير <i class="fa-solid fa-arrow-left"></i></span></div></button>' +
