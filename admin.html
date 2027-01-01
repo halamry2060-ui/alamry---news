@@ -984,7 +984,7 @@ function updateEditorialMetaPreview(){
  $('searchPreviewDescription').textContent=excerpt||'سيظهر ملخص المقال هنا في نتائج البحث.';
 }
 function updateArticlePreview(){const p=$('articlePreview');if(!p)return;updateArticleQuality();updateEditorialMetaPreview();const summary=$('excerpt').value.trim();p.innerHTML=(summary?'<div class="preview-lead">'+escapeRichText(summary)+'</div>':'')+(cleanRichHtml($('richEditor').innerHTML)||'اكتب نص المقال لتظهر المعاينة هنا.');}
-function loadRichEditor(v){const x=String(v||''),isHtml=/<(p|div|h2|h3|ul|ol|li|blockquote|img|figure|strong|b|em|i|u|hr)\\b/i.test(x);$('richEditor').innerHTML=isHtml?cleanRichHtml(x):markdownEditor(x);richSavedRange=null;syncRichEditor();}
+function loadRichEditor(v){const x=String(v||''),isHtml=/<(p|div|h2|h3|ul|ol|li|blockquote|img|figure|strong|b|em|i|u|hr)\b/i.test(x);$('richEditor').innerHTML=isHtml?cleanRichHtml(x):markdownEditor(x);richSavedRange=null;syncRichEditor();}
 document.querySelectorAll('.rich-toolbar button').forEach(b=>b.addEventListener('mousedown',e=>{if(e.button===0)e.preventDefault();}));
 $('richEditor').addEventListener('keyup',saveRichSelection);
 $('richEditor').addEventListener('mouseup',saveRichSelection);
