@@ -996,7 +996,7 @@ document.getElementById('share-message').textContent = '';
       document.getElementById('modal-body').innerHTML = `
         <p class="font-bold text-brand-greenDark">${article.summary}</p>
         <div class="whitespace-pre-line leading-8">${article.content}</div>
-        ${article.video_url ? `<div class="mt-6"><video class="w-full rounded-xl bg-black" controls playsinline preload="metadata"><source src="${article.video_url}" type="video/mp4">عذرًا، لا يدعم متصفحك تشغيل هذا الفيديو.</video></div>` : ''}
+        ${article.video_url ? `<div class="mt-6"><video class="w-full rounded-xl bg-black" controls playsinline preload="metadata"><source src="${article.video_url}">عذرًا، لا يدعم متصفحك تشغيل هذا الفيديو.</video></div>` : ''}
       `;
       const modal = document.getElementById('article-modal');
       modal.classList.remove('hidden');
