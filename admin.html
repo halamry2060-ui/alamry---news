@@ -132,6 +132,22 @@ body{background:#f2f5f1}
 @media(max-width:560px){.admin-layout{padding:0 10px;margin:12px auto;gap:12px}.stat-card{padding:12px}.stat-card .stat-value{font-size:23px}.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.media-card img{height:105px}.admin-topline h2{font-size:19px}}
 
 
+/* Editorial calendar */
+.calendar-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.calendar-heading h3{margin:0 0 4px}
+.calendar-month-label{text-align:center;margin:20px 0 12px;font-size:18px;color:#1b5e20}
+.editorial-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-weekday{text-align:center;padding:9px 2px;background:#edf4eb;border-radius:7px;font-size:12px;font-weight:800;color:#355b38}
+.calendar-day{min-height:105px;border:1px solid #e3ebe1;border-radius:8px;padding:6px;min-width:0;background:#fff}
+.calendar-day.empty{background:#f7f9f6;border-style:dashed}
+.calendar-day-number{display:block;font-size:12px;font-weight:800;color:#50634f;margin-bottom:5px}
+.calendar-event{display:block;width:100%;text-align:right;white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:1.5;padding:5px 6px;margin:4px 0;border-radius:6px}
+.calendar-event.is-published{background:#e8f3e8;color:#175a22}
+.calendar-event.is-draft{background:#fff4df;color:#795315}
+.calendar-legend{display:flex;gap:18px;margin:13px 0;font-size:12px;color:#667566}
+.calendar-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:5px}
+.published-dot{background:#27843a}.draft-dot{background:#d5a33b}
+@media(max-width:600px){.calendar-day{min-height:76px;padding:3px}.calendar-weekday{font-size:10px;padding:7px 0}.calendar-event{font-size:9px;padding:4px 3px}.calendar-day-number{font-size:10px}.calendar-heading .actions button{padding:8px 9px;font-size:11px}}
 /* Editorial workflow and search */
 .article-filters{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(2,minmax(130px,.7fr));gap:9px;margin:14px 0}
 .article-list-card{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid #edf1ec}
@@ -215,6 +231,7 @@ body{background:#f2f5f1}
     <button data-view="articleEditorPanel"><span class="nav-symbol">✎</span>كتابة مقال</button>
     <button data-view="articleListPanel"><span class="nav-symbol">▤</span>إدارة الأخبار</button>
     <button data-view="mediaLibraryPanel"><span class="nav-symbol">▧</span>مكتبة الوسائط</button>
+    <button data-view="editorialCalendarPanel"><span class="nav-symbol">▦</span>تقويم النشر</button>
     <button data-view="categoriesPanel"><span class="nav-symbol">▦</span>الأقسام والتصنيفات</button>
     <button data-view="reportsPanel"><span class="nav-symbol">▥</span>التقارير</button>
    </nav>
@@ -341,6 +358,18 @@ body{background:#f2f5f1}
  </section>
    <section id="mediaLibraryPanel" class="dashboard-view">
     <div class="overview-box"><h3>مكتبة الصور والفيديو</h3><p class="muted">الوسائط المستخدمة في المواد المنشورة والمسودات. لإضافة وسائط جديدة استخدم محرر المقال.</p><div id="mediaLibraryGrid" class="media-grid">جارٍ تحميل الوسائط...</div></div>
+   </section>
+   <section id="editorialCalendarPanel" class="dashboard-view">
+    <div class="overview-box">
+     <div class="calendar-heading">
+      <div><h3>تقويم غرفة الأخبار</h3><div class="muted">يعرض تواريخ المواد المسجلة بالفعل، ولا ينفذ جدولة تلقائية للنشر.</div></div>
+      <div class="actions" style="margin:0"><button type="button" class="secondary" id="calendarPrev">السابق</button><button type="button" class="secondary" id="calendarToday">هذا الشهر</button><button type="button" class="secondary" id="calendarNext">التالي</button></div>
+     </div>
+     <h3 id="calendarMonthLabel" class="calendar-month-label"></h3>
+     <div class="editorial-calendar" id="editorialCalendar" aria-live="polite"></div>
+     <div class="calendar-legend"><span><i class="calendar-dot published-dot"></i> منشور</span><span><i class="calendar-dot draft-dot"></i> مسودة</span></div>
+     <div class="muted" id="calendarSummary"></div>
+    </div>
    </section>
    <section id="categoriesPanel" class="dashboard-view">
     <div class="panel"><h2>إدارة الأقسام والتصنيفات</h2><p class="muted">تتم إضافة التصنيفات وتحديثها من محرر المقال، وتظهر تلقائيًا في قائمة التصنيف عند كتابة أي مادة جديدة.</p>
@@ -481,9 +510,10 @@ async function showDashboard(user){
 function switchAdminView(id){
  document.querySelectorAll('.dashboard-view').forEach(v=>v.classList.toggle('active',v.id===id));
  document.querySelectorAll('.admin-nav [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
- const names={overviewView:'نظرة عامة',articleEditorPanel:'محرر المقالات',articleListPanel:'إدارة الأخبار والمقالات',mediaLibraryPanel:'مكتبة الوسائط',categoriesPanel:'الأقسام والتصنيفات',reportsPanel:'التقارير التحريرية'};
+ const names={overviewView:'نظرة عامة',articleEditorPanel:'محرر المقالات',articleListPanel:'إدارة الأخبار والمقالات',mediaLibraryPanel:'مكتبة الوسائط',editorialCalendarPanel:'تقويم النشر',categoriesPanel:'الأقسام والتصنيفات',reportsPanel:'التقارير التحريرية'};
  $('viewHeading').textContent=names[id]||'لوحة الإدارة';
  if(id==='articleEditorPanel') window.scrollTo({top:0,behavior:'smooth'});
+ if(id==='editorialCalendarPanel') renderEditorialCalendar();
 }
 document.querySelectorAll('.admin-nav [data-view], [data-go]').forEach(b=>b.addEventListener('click',()=>switchAdminView(b.dataset.view||b.dataset.go)));
 function renderDashboardStats(rows){
@@ -581,6 +611,49 @@ async function loadArticles(){
  renderDashboardStats(newsroomArticles);renderMediaLibrary(newsroomArticles);renderArticleList();
 }
 ['articleSearch','articleStatusFilter','articleSort'].forEach(id=>$(id).addEventListener(id==='articleSearch'?'input':'change',renderArticleList));
+
+/* تقويم غرفة الأخبار: عرض التواريخ الفعلية المسجلة */
+let calendarCursor=new Date();
+const calendarMonthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function localDateKey(value){
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return '';
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function renderEditorialCalendar(){
+ const host=$('editorialCalendar');if(!host)return;
+ const year=calendarCursor.getFullYear(),month=calendarCursor.getMonth();
+ $('calendarMonthLabel').textContent=calendarMonthNames[month]+' '+year;
+ host.innerHTML='';
+ ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].forEach(day=>{
+  const h=document.createElement('div');h.className='calendar-weekday';h.textContent=day;host.append(h);
+ });
+ const first=new Date(year,month,1),offset=(first.getDay()+1)%7,totalDays=new Date(year,month+1,0).getDate();
+ const events={};
+ newsroomArticles.forEach(a=>{
+  const stamp=a.status==='published'?(a.published_at||a.created_at):a.created_at;
+  const key=localDateKey(stamp);if(key&&key.slice(0,7)===year+'-'+String(month+1).padStart(2,'0'))(events[key]||(events[key]=[])).push(a);
+ });
+ for(let i=0;i<offset;i++){const blank=document.createElement('div');blank.className='calendar-day empty';host.append(blank);}
+ for(let day=1;day<=totalDays;day++){
+  const key=year+'-'+String(month+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+  const cell=document.createElement('div');cell.className='calendar-day';
+  const number=document.createElement('span');number.className='calendar-day-number';number.textContent=day;cell.append(number);
+  (events[key]||[]).forEach(a=>{
+   const item=document.createElement('button');item.type='button';item.className='calendar-event '+(a.status==='published'?'is-published':'is-draft');
+   item.textContent=(a.status==='published'?'● ':'○ ')+(a.title||'بدون عنوان');
+   item.title='فتح المادة للتحرير: '+(a.title||'بدون عنوان');
+   item.addEventListener('click',()=>{switchAdminView('articleEditorPanel');editArticle(a.id);});
+   cell.append(item);
+  });
+  host.append(cell);
+ }
+ const count=Object.values(events).reduce((n,list)=>n+list.length,0);
+ $('calendarSummary').textContent='عدد المواد الظاهرة خلال هذا الشهر: '+count+' — اضغط على أي مادة لفتحها في المحرر.';
+}
+$('calendarPrev').addEventListener('click',()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderEditorialCalendar();});
+$('calendarNext').addEventListener('click',()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderEditorialCalendar();});
+$('calendarToday').addEventListener('click',()=>{calendarCursor=new Date();renderEditorialCalendar();});
 
 /* إنشاء رابط مختصر غير مكرر */
 async function makeUniqueSlug(value, currentId=''){
