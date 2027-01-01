@@ -573,6 +573,15 @@
     <button onclick="shareArticle('whatsapp')" class="bg-green-600 text-white font-bold px-4 py-2 rounded-xl text-sm">
       <i class="fa-brands fa-whatsapp"></i> واتساب
     </button>
+    <button onclick="shareArticle('telegram')" class="bg-sky-600 text-white font-bold px-4 py-2 rounded-xl text-sm">
+      <i class="fa-brands fa-telegram"></i> تيليجرام
+    </button>
+    <button onclick="shareArticle('x')" class="bg-gray-900 text-white font-bold px-4 py-2 rounded-xl text-sm">
+      <i class="fa-brands fa-x-twitter"></i> X
+    </button>
+    <button onclick="shareArticle('native')" class="bg-brand-green text-white font-bold px-4 py-2 rounded-xl text-sm">
+      <i class="fa-solid fa-share-nodes"></i> مشاركة
+    </button>
     <button onclick="copyArticleLink()" class="bg-gray-200 text-gray-800 font-bold px-4 py-2 rounded-xl text-sm">
       <i class="fa-solid fa-link"></i> نسخ الرابط
     </button>
@@ -973,11 +982,20 @@ function shareArticle(platform) {
   const link = getArticleShareUrl(currentSharedArticle);
   const title = currentSharedArticle.title || 'العامري نيوز';
 
-  const target = platform === 'facebook'
-    ? 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link)
-    : 'https://api.whatsapp.com/send?text=' + encodeURIComponent(title + ' ' + link);
-
-  window.open(target, '_blank');
+  const shareText = title + ' — من العامري نيوز';
+  const targets = {
+    facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link),
+    whatsapp: 'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareText + ' ' + link),
+    telegram: 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(shareText),
+    x: 'https://twitter.com/intent/tweet?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(shareText)
+  };
+  if (platform === 'native') {
+    if (navigator.share) navigator.share({title, text:shareText, url:link}).catch(() => {});
+    else copyArticleLink();
+    return;
+  }
+  const target = targets[platform];
+  if (target) window.open(target, '_blank', 'noopener,noreferrer');
 }
 
 async function copyArticleLink() {
