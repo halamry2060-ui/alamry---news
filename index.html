@@ -977,6 +977,16 @@ const NEWS_SUPABASE_URL = 'https://qiqwfijxsjldfmtcyqpq.supabase.co';
 const NEWS_SUPABASE_KEY = 'sb_publishable_HRDBq_WmdVLensQOgHyxkA_4DozB-An';
 const newsDb = window.supabase.createClient(NEWS_SUPABASE_URL, NEWS_SUPABASE_KEY);
 
+function resolveArticleSection(categoryName) {
+  const name = String(categoryName || '').trim().toLowerCase();
+  if (name.includes('تعليم') || name.includes('مدرس') || name.includes('طلاب')) return 'education';
+  if (name.includes('محاصيل') || name.includes('فاكه') || name.includes('خضر') || name.includes('نبات')) return 'crops';
+  if (name.includes('موسوع') || name.includes('إرشاد') || name.includes('ارشاد') || name.includes('دليل')) return 'encyclopedia';
+  if (name.includes('حيوان') || name.includes('داجن') || name.includes('دواجن') || name.includes('ماشية') || name.includes('أسماك')) return 'livestock';
+  if (name.includes('تكنولوج') || name.includes('ذكاء') || name.includes('رقمي') || name.includes('درون')) return 'ai';
+  return 'news';
+}
+
 async function loadPublishedArticles() {
   try {
     const { data, error } = await newsDb
@@ -988,21 +998,24 @@ async function loadPublishedArticles() {
     if (error) throw error;
     if (!Array.isArray(data) || data.length === 0) return;
 
-    articles = data.map((item) => ({
-      id: item.id,
-      section: 'news',
-      category: item.categories?.name || 'الأخبار الزراعية',
-      title: item.title || 'بدون عنوان',
-      summary: item.excerpt || '',
-      date: item.published_at
-        ? new Date(item.published_at).toLocaleDateString('ar-EG')
-        : '',
-      gradient: 'from-emerald-800 to-green-600',
-      icon: 'fa-newspaper',
-      content: item.content || '',
-      image_url: item.image_url || '',
-      video_url: item.video_url || ''
-    }));
+    articles = data.map((item) => {
+      const category = item.categories?.name || 'الأخبار الزراعية';
+      return {
+        id: item.id,
+        section: resolveArticleSection(category),
+        category,
+        title: item.title || 'بدون عنوان',
+        summary: item.excerpt || '',
+        date: item.published_at
+          ? new Date(item.published_at).toLocaleDateString('ar-EG')
+          : '',
+        gradient: 'from-emerald-800 to-green-600',
+        icon: 'fa-newspaper',
+        content: item.content || '',
+        image_url: item.image_url || '',
+        video_url: item.video_url || ''
+      };
+    });
   } catch (error) {
     console.error('تعذر تحميل المقالات المنشورة:', error);
   }
