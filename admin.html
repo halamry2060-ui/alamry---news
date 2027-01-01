@@ -199,6 +199,15 @@ body{background:#f2f5f1}
 .editorial-check ul{margin:0;padding-right:20px;font-size:12px;line-height:2;color:#5f705f}
 .editorial-check .good{color:#1b6a2a}
 #articleQuality{font-size:12px;font-weight:700;margin-top:8px}
+.quality-score-panel{margin:12px 0;padding:14px;border:1px solid #dce7d8;border-radius:12px;background:#f7faf5}
+.quality-score-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.quality-score-number{font-size:30px;font-weight:900;color:#174c20}
+.quality-score-track{height:11px;border-radius:20px;background:#e3eae0;overflow:hidden;margin:9px 0}
+.quality-score-fill{height:100%;width:0;background:#27833a;border-radius:20px;transition:width .2s}
+.quality-score-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.quality-score-breakdown span{font-size:12px;padding:7px 9px;background:#fff;border:1px solid #e5ece2;border-radius:7px}
+@media(max-width:520px){.quality-score-breakdown{grid-template-columns:1fr}}
+
 @media(max-width:600px){.article-filters{grid-template-columns:1fr 1fr}.article-filters input{grid-column:1/-1}.article-list-card{grid-template-columns:68px minmax(0,1fr)}.article-list-card .preview{width:68px;height:58px}.article-list-card .actions{grid-column:1/-1;justify-content:flex-start}}
 
 </style>
@@ -406,7 +415,14 @@ body{background:#f2f5f1}
    </div>
    <p id="writingStatsHint" aria-live="polite">تُحدّث المؤشرات تلقائيًا أثناء الكتابة.</p>
   </section>
-  <div class="editorial-check"><h3>مراجعة جودة المادة قبل النشر</h3><ul id="qualityChecklist"><li>أدخل عنوانًا واضحًا ومحددًا.</li><li>أضف ملخصًا موجزًا للقارئ.</li><li>أضف صورة رئيسية مناسبة.</li><li>نظّم المحتوى بعناوين فرعية وفقرات.</li></ul><div id="articleQuality">قائمة المراجعة ستتحدث أثناء الكتابة.</div></div>
+  <div class="editorial-check"><h3>مراجعة جودة المادة قبل النشر</h3>
+   <div class="quality-score-panel">
+    <div class="quality-score-head"><strong>التقييم التحريري للمقال</strong><span class="quality-score-number" id="qualityScoreNumber">0/100</span></div>
+    <div class="quality-score-track" role="progressbar" aria-label="درجة جودة المقال" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="qualityScoreProgress"><div class="quality-score-fill" id="qualityScoreFill"></div></div>
+    <div id="qualityScoreLabel" class="muted">ابدأ إدخال بيانات المقال لحساب الدرجة.</div>
+    <div class="quality-score-breakdown" id="qualityScoreBreakdown"></div>
+   </div>
+   <ul id="qualityChecklist"><li>أدخل عنوانًا واضحًا ومحددًا.</li><li>أضف ملخصًا موجزًا للقارئ.</li><li>أضف صورة رئيسية مناسبة.</li><li>نظّم المحتوى بعناوين فرعية وفقرات.</li></ul><div id="articleQuality">قائمة المراجعة ستتحدث أثناء الكتابة.</div></div>
   <div class="preview-heading">معاينة مباشرة لشكل المقال</div><div id="articlePreview" class="article-preview" aria-live="polite">اكتب نص المقال لتظهر المعاينة هنا.</div>
   <section class="editorial-assistant" aria-labelledby="assistantHeading">
    <h3 id="assistantHeading">مساعد المراجعة والتحرير الذكي</h3>
@@ -1512,20 +1528,39 @@ function updateWritingStats(){
 }
 
 function updateArticleQuality(){
- const title=$('title').value.trim(),excerpt=$('excerpt').value.trim(),html=$('richEditor').innerHTML||'',hasImage=!!$('image').files?.[0]||!!$('selectedImageUrl').value.trim(),hasHeading=/<h[23][ >]/i.test(html),words=html.replace(/<[^>]*>/g,' ').trim().split(/\s+/).filter(Boolean).length;
+ const title=$('title').value.trim(),excerpt=$('excerpt').value.trim(),html=$('richEditor').innerHTML||'';
+ const editor=$('richEditor'),plain=(editor.innerText||editor.textContent||'').replace(/\\u00a0/g,' ').trim();
+ const words=plain?plain.split(/\\s+/).filter(Boolean).length:0;
+ const hasImage=!!$('image').files?.[0]||!!$('selectedImageUrl').value.trim();
+ const headings=editor.querySelectorAll('h2,h3').length;
+ const paragraphs=Array.from(editor.querySelectorAll('p')).filter(p=>p.innerText.trim()).length;
+ const hasFormatting=!!editor.querySelector('strong,b,em,i,u,ul,ol,blockquote');
  const checks=[
   [title.length>=25&&title.length<=90,'عنوان مناسب الطول (25–90 حرفًا)',title.length>0],
   [excerpt.length>=70&&excerpt.length<=180,'ملخص واضح (70–180 حرفًا)',excerpt.length>0],
   [hasImage,'صورة رئيسية للمادة',true],
-  [hasHeading,'عنوان فرعي واحد على الأقل',words>80],
+  [headings>=1,'عناوين رئيسية أو فرعية لتنظيم المادة',words>80],
   [words>=250,'محتوى تحريري غني (250 كلمة أو أكثر)',words>0]
  ];
+ const criteria=[
+  {name:'العنوان',points:20,ok:title.length>=25&&title.length<=90,partial:title.length>0},
+  {name:'الملخص',points:15,ok:excerpt.length>=70&&excerpt.length<=180,partial:excerpt.length>0},
+  {name:'الصورة الرئيسية',points:15,ok:hasImage,partial:false},
+  {name:'العناوين والتنظيم',points:15,ok:headings>=2&&paragraphs>=3,partial:headings>=1||paragraphs>=2},
+  {name:'ثراء المحتوى',points:25,ok:words>=500,partial:words>=250},
+  {name:'التنسيق والفقرات',points:10,ok:hasFormatting&&paragraphs>=3,partial:hasFormatting||paragraphs>=2}
+ ];
+ const score=criteria.reduce((sum,item)=>sum+(item.ok?item.points:item.partial?Math.round(item.points/2):0),0);
  updateWritingStats();
  const ul=$('qualityChecklist');ul.innerHTML='';
  checks.forEach(([ok,label,applicable])=>{const li=document.createElement('li');li.textContent=(ok?'✓ ':'○ ')+label;li.className=ok?'good':'';if(!applicable)li.style.opacity='.6';ul.append(li);});
- const passed=checks.filter(x=>x[0]).length;$('articleQuality').textContent='اجتاز '+passed+' من '+checks.length+' نقاط مراجعة تحريرية (إرشادية وليست شرطًا للحفظ).';
+ const number=$('qualityScoreNumber');if(number)number.textContent=score+'/100';
+ const fill=$('qualityScoreFill');if(fill)fill.style.width=score+'%';
+ const progress=$('qualityScoreProgress');if(progress)progress.setAttribute('aria-valuenow',String(score));
+ const label=$('qualityScoreLabel');if(label)label.textContent=score>=85?'ممتاز — المادة مستوفية لمعظم عناصر الجودة.':score>=70?'جيد جدًا — راجع العناصر غير المكتملة قبل النشر.':score>=50?'مقبول — توجد عناصر مهمة تحتاج إلى تحسين.':'يحتاج إلى تطوير — استكمل الأساسيات التحريرية أولًا.';
+ const breakdown=$('qualityScoreBreakdown');if(breakdown){breakdown.innerHTML='';criteria.forEach(item=>{const part=document.createElement('span');part.textContent=item.name+': '+(item.ok?item.points:item.partial?Math.round(item.points/2):0)+'/'+item.points;breakdown.append(part);});}
+ $('articleQuality').textContent='درجة إرشادية من 100؛ لا تمنع الحفظ أو النشر، ولا تُعد حكمًا على دقة المعلومات أو صحة المصادر.';
 }
-
 function updateEditorialMetaPreview(){
  const title=$('title').value.trim(),excerpt=$('excerpt').value.trim(),slug=$('slug').value.trim()||slugify(title||'article');
  $('excerptCounter').textContent=excerpt.length+' / 220';
