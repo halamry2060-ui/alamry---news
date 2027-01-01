@@ -6,7 +6,7 @@
 <title>لوحة تحرير العامري نيوز</title>
 <link rel="icon" href="./alamry-favicon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
 
 <style>
 :root {
@@ -178,6 +178,16 @@ body{background:#f2f5f1}
 
 <main class="container admin-container">
 
+<script>
+window.addEventListener('error', function(e) {
+  const box = document.getElementById('loginMsg');
+  if (box) box.textContent = 'تعذر تشغيل لوحة الدخول: ' + (e.message || 'خطأ في تحميل أحد ملفات الصفحة');
+});
+window.addEventListener('unhandledrejection', function(e) {
+  const box = document.getElementById('loginMsg');
+  if (box) box.textContent = 'تعذر إكمال العملية: ' + (e.reason?.message || String(e.reason || 'خطأ غير معروف'));
+});
+</script>
 <!-- تسجيل الدخول -->
 <section id="login" class="panel">
  <h2>دخول المسؤول</h2>
