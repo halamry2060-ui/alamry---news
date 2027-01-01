@@ -380,6 +380,10 @@ body{background:#f2f5f1}
    <div id="mediaMetadataPreview" style="margin:14px 0;padding:10px;background:#f3f7f1;border-radius:10px;overflow-wrap:anywhere"></div>
    <label for="mediaMetadataTitle" style="display:block;font-weight:700;margin:12px 0 5px">العنوان التحريري</label>
    <input id="mediaMetadataTitle" type="text" maxlength="180" placeholder="مثال: حصاد محصول القمح في الحقل" style="width:100%">
+   <label for="mediaMetadataCategory" style="display:block;font-weight:700;margin:12px 0 5px">تصنيف الوسيط</label>
+   <select id="mediaMetadataCategory" style="width:100%">
+    <option value="عام">عام</option><option value="محاصيل زراعية">محاصيل زراعية</option><option value="بساتين وفاكهة">بساتين وفاكهة</option><option value="إنتاج حيواني وداجني">إنتاج حيواني وداجني</option><option value="تصنيع غذائي">تصنيع غذائي</option><option value="هندسة زراعية">هندسة زراعية</option><option value="مدارس وأنشطة تعليمية">مدارس وأنشطة تعليمية</option><option value="إرشاد وممارسات زراعية">إرشاد وممارسات زراعية</option><option value="أخبار وتقارير">أخبار وتقارير</option>
+   </select>
    <label for="mediaMetadataDescription" style="display:block;font-weight:700;margin:12px 0 5px">الوصف</label>
    <textarea id="mediaMetadataDescription" rows="3" maxlength="500" placeholder="اكتب وصفًا مختصرًا يوضح محتوى الصورة أو الفيديو..." style="width:100%;resize:vertical"></textarea>
    <label for="mediaMetadataKeywords" style="display:block;font-weight:700;margin:12px 0 5px">الكلمات المفتاحية</label>
@@ -464,7 +468,7 @@ body{background:#f2f5f1}
  </div>
  </section>
    <section id="mediaLibraryPanel" class="dashboard-view">
-    <div class="overview-box"><h3>مكتبة الصور والفيديو</h3><p class="muted">استعرض الوسائط المرتبطة بالمقالات، وابحث بعنوان المادة أو صفِّ النتائج حسب النوع. لإضافة وسائط جديدة استخدم محرر المقال.</p><div class="media-library-tools"><input id="mediaSearch" type="search" placeholder="ابحث بعنوان المقال..." aria-label="البحث في مكتبة الوسائط"><select id="mediaTypeFilter" aria-label="تصفية نوع الوسائط"><option value="all">كل الوسائط</option><option value="صورة">الصور فقط</option><option value="فيديو">الفيديوهات فقط</option></select><select id="mediaMetadataFilter" aria-label="تصفية اكتمال البيانات"><option value="all">كل البيانات التحريرية</option><option value="missing">تحتاج بيانات</option><option value="complete">مكتملة البيانات</option></select><select id="mediaSort" aria-label="ترتيب الوسائط"><option value="popular">الأكثر استخدامًا</option><option value="rare">الأقل استخدامًا</option><option value="title">ترتيب الاسم</option><option value="type">ترتيب النوع</option><option value="needs">الأكثر احتياجًا لاستكمال البيانات</option></select><span id="mediaLibraryCount" class="muted" aria-live="polite">جارٍ تحميل الوسائط...</span><button type="button" class="secondary" id="refreshMediaLibraryBtn">تحديث المكتبة</button><button type="button" class="secondary" id="clearMediaFiltersBtn">مسح التصفية</button><button type="button" class="secondary" id="exportMediaLibraryBtn">تصدير فهرس المكتبة CSV</button></div><div id="mediaLibraryGrid" class="media-grid">جارٍ تحميل الوسائط...</div><div class="unused-media-panel"><div><h4>تنظيف مساحة التخزين</h4><p class="muted">افحص الملفات الموجودة في التخزين لاكتشاف الملفات التي لا ترتبط بأي مقال أو صورة داخل محتواه. لا يُحذف أي ملف إلا بعد تأكيدك.</p></div><button type="button" class="secondary" id="scanUnusedMediaBtn">فحص الوسائط غير المستخدمة</button><div class="unused-media-sort"><label for="unusedMediaSort">ترتيب الملفات:</label><select id="unusedMediaSort"><option value="newest">الأحدث رفعًا</option><option value="oldest">الأقدم رفعًا</option><option value="largest">الأكبر حجمًا</option><option value="smallest">الأصغر حجمًا</option></select></div><div id="unusedMediaResults" class="unused-media-results" aria-live="polite"></div></div></div>
+    <div class="overview-box"><h3>مكتبة الصور والفيديو</h3><p class="muted">استعرض الوسائط المرتبطة بالمقالات، وابحث بعنوان المادة أو صفِّ النتائج حسب النوع. لإضافة وسائط جديدة استخدم محرر المقال.</p><div class="media-library-tools"><input id="mediaSearch" type="search" placeholder="ابحث بعنوان المقال..." aria-label="البحث في مكتبة الوسائط"><select id="mediaCategoryFilter" aria-label="تصفية تصنيف الوسائط"><option value="all">كل التصنيفات</option><option value="عام">عام</option><option value="محاصيل زراعية">محاصيل زراعية</option><option value="بساتين وفاكهة">بساتين وفاكهة</option><option value="إنتاج حيواني وداجني">إنتاج حيواني وداجني</option><option value="تصنيع غذائي">تصنيع غذائي</option><option value="هندسة زراعية">هندسة زراعية</option><option value="مدارس وأنشطة تعليمية">مدارس وأنشطة تعليمية</option><option value="إرشاد وممارسات زراعية">إرشاد وممارسات زراعية</option><option value="أخبار وتقارير">أخبار وتقارير</option></select><select id="mediaTypeFilter" aria-label="تصفية نوع الوسائط"><option value="all">كل الوسائط</option><option value="صورة">الصور فقط</option><option value="فيديو">الفيديوهات فقط</option></select><select id="mediaMetadataFilter" aria-label="تصفية اكتمال البيانات"><option value="all">كل البيانات التحريرية</option><option value="missing">تحتاج بيانات</option><option value="complete">مكتملة البيانات</option></select><select id="mediaSort" aria-label="ترتيب الوسائط"><option value="popular">الأكثر استخدامًا</option><option value="rare">الأقل استخدامًا</option><option value="title">ترتيب الاسم</option><option value="type">ترتيب النوع</option><option value="needs">الأكثر احتياجًا لاستكمال البيانات</option></select><span id="mediaLibraryCount" class="muted" aria-live="polite">جارٍ تحميل الوسائط...</span><button type="button" class="secondary" id="refreshMediaLibraryBtn">تحديث المكتبة</button><button type="button" class="secondary" id="clearMediaFiltersBtn">مسح التصفية</button><button type="button" class="secondary" id="exportMediaLibraryBtn">تصدير فهرس المكتبة CSV</button></div><div id="mediaLibraryGrid" class="media-grid">جارٍ تحميل الوسائط...</div><div class="unused-media-panel"><div><h4>تنظيف مساحة التخزين</h4><p class="muted">افحص الملفات الموجودة في التخزين لاكتشاف الملفات التي لا ترتبط بأي مقال أو صورة داخل محتواه. لا يُحذف أي ملف إلا بعد تأكيدك.</p></div><button type="button" class="secondary" id="scanUnusedMediaBtn">فحص الوسائط غير المستخدمة</button><div class="unused-media-sort"><label for="unusedMediaSort">ترتيب الملفات:</label><select id="unusedMediaSort"><option value="newest">الأحدث رفعًا</option><option value="oldest">الأقدم رفعًا</option><option value="largest">الأكبر حجمًا</option><option value="smallest">الأصغر حجمًا</option></select></div><div id="unusedMediaResults" class="unused-media-results" aria-live="polite"></div></div></div>
    </section>
    <section id="editorialCalendarPanel" class="dashboard-view">
     <div class="overview-box">
@@ -636,11 +640,13 @@ function renderDashboardStats(rows){
 }
 $('mediaSearch').addEventListener('input',()=>renderMediaLibrary(newsroomArticles));
 $('mediaTypeFilter').addEventListener('change',()=>renderMediaLibrary(newsroomArticles));
+$('mediaCategoryFilter').addEventListener('change',()=>renderMediaLibrary(newsroomArticles));
 $('mediaSort').addEventListener('change',()=>renderMediaLibrary(newsroomArticles));
 $('mediaMetadataFilter').addEventListener('change',()=>renderMediaLibrary(newsroomArticles));
 $('clearMediaFiltersBtn')?.addEventListener('click',()=>{
  $('mediaSearch').value='';
  $('mediaTypeFilter').value='all';
+ $('mediaCategoryFilter').value='all';
  $('mediaMetadataFilter').value='all';
  $('mediaSort').value='popular';
  renderMediaLibrary(newsroomArticles);
@@ -726,10 +732,11 @@ function renderMediaLibrary(rows){
  const type=$('mediaTypeFilter')?.value||'all',sort=$('mediaSort')?.value||'popular';
  const filtered=media.filter(m=>{
   const meta=mediaMetadataMap.get(m.url)||{};
-  const searchable=[m.title,...m.titles,m.fileName,m.url,meta.editorial_title||'',meta.description||'',...(meta.keywords||[])].join(' ').toLocaleLowerCase('ar');
+  const searchable=[m.title,...m.titles,m.fileName,m.url,meta.editorial_title||'',meta.description||'',meta.category||'',...(meta.keywords||[])].join(' ').toLocaleLowerCase('ar');
   const metadataState= $('mediaMetadataFilter')?.value||'all';
   const hasMetadata=Boolean((meta.editorial_title||'').trim()&&(meta.description||'').trim()&&Array.isArray(meta.keywords)&&meta.keywords.length);
-  return (type==='all'||m.type===type)&&(metadataState==='all'||(metadataState==='complete'&&hasMetadata)||(metadataState==='missing'&&!hasMetadata))&&searchable.includes(term);
+  const category=$('mediaCategoryFilter')?.value||'all';
+  return (type==='all'||m.type===type)&&(category==='all'||(meta.category||'عام')===category)&&(metadataState==='all'||(metadataState==='complete'&&hasMetadata)||(metadataState==='missing'&&!hasMetadata))&&searchable.includes(term);
  });
  filtered.sort((a,b)=>{
   if(sort==='rare')return a.count-b.count;
@@ -755,6 +762,7 @@ function renderMediaLibrary(rows){
   if(!(meta.editorial_title||'').trim())missingFields.push('العنوان');
   if(!(meta.description||'').trim())missingFields.push('الوصف');
   if(!(Array.isArray(meta.keywords)&&meta.keywords.length))missingFields.push('الكلمات المفتاحية');
+  const categoryLabel=document.createElement('small');categoryLabel.textContent='التصنيف: '+(meta.category||'عام');categoryLabel.style.cssText='display:block;color:#28633a;font-size:12px;font-weight:700;margin:4px 0';
   const metadataStatus=document.createElement('small');
   metadataStatus.textContent=missingFields.length?'تحتاج استكمال: '+missingFields.join('، '):'✓ البيانات التحريرية مكتملة';
   metadataStatus.style.cssText='display:inline-block;margin:6px 0;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;background:'+(missingFields.length?'#fff4df':'#e7f4e8')+';color:'+(missingFields.length?'#875b12':'#246333');
@@ -783,7 +791,7 @@ function renderMediaLibrary(rows){
   const metadataButton=document.createElement('button');metadataButton.type='button';metadataButton.className='secondary';metadataButton.textContent='إضافة / تعديل البيانات';metadataButton.addEventListener('click',()=>editMediaMetadata(m));
   const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='نسخ الرابط';
   copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(m.url);copy.textContent='تم النسخ';}catch(e){const temp=document.createElement('textarea');temp.value=m.url;document.body.append(temp);temp.select();const ok=document.execCommand('copy');temp.remove();copy.textContent=ok?'تم النسخ':'انسخ الرابط من زر الفتح';}});
-  info.append(name,metadataStatus,description,keywords,fileName,kind,document.createElement('br'),link,metadataButton,copy);card.append(info);grid.append(card);
+  info.append(name,categoryLabel,metadataStatus,description,keywords,fileName,kind,document.createElement('br'),link,metadataButton,copy);card.append(info);grid.append(card);
  });
 }
 
@@ -933,7 +941,7 @@ let mediaMetadataMap=new Map();
 let mediaMetadataAvailable=false;
 
 async function loadMediaMetadata(){
- const {data,error}=await db.from('alamry_media_metadata').select('storage_url,media_type,editorial_title,description,keywords');
+ const {data,error}=await db.from('alamry_media_metadata').select('storage_url,media_type,editorial_title,description,keywords,category');
  if(error){
   mediaMetadataAvailable=false;mediaMetadataMap=new Map();
   console.warn('Media metadata table is not ready:',error.message);
@@ -952,6 +960,7 @@ function editMediaMetadata(media){
  editingMediaMetadata=media;
  const old=mediaMetadataMap.get(media.url)||{};
  $('mediaMetadataTitle').value=old.editorial_title||media.title||'';
+ $('mediaMetadataCategory').value=old.category||'عام';
  $('mediaMetadataDescription').value=old.description||'';
  $('mediaMetadataKeywords').value=Array.isArray(old.keywords)?old.keywords.join('، '):'';
  $('mediaMetadataPreview').textContent=media.type+' — '+(media.title||'مقال بدون عنوان')+' — '+media.fileName;
@@ -975,7 +984,8 @@ $('saveMediaMetadata')?.addEventListener('click',async()=>{
  try{
   const {data:{user},error:userError}=await db.auth.getUser();
   if(userError||!user)throw new Error('انتهت جلسة الدخول. سجّل الدخول مجددًا.');
-  const payload={storage_url:media.url,media_type:media.type,editorial_title:editorialTitle,description,keywords,updated_by:user.id,updated_at:new Date().toISOString()};
+  const category=$('mediaMetadataCategory').value||'عام';
+  const payload={storage_url:media.url,media_type:media.type,editorial_title:editorialTitle,description,keywords,category,updated_by:user.id,updated_at:new Date().toISOString()};
   const {error}=await db.from('alamry_media_metadata').upsert(payload,{onConflict:'storage_url'});
   if(error)throw error;
   mediaMetadataMap.set(media.url,payload);
