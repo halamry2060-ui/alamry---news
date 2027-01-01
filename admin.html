@@ -983,7 +983,7 @@ document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click
 $('richBlock').addEventListener('change',e=>{restoreRichSelection();document.execCommand('formatBlock',false,e.target.value);saveRichSelection();syncRichEditor();});
 $('richColor').addEventListener('mousedown',saveRichSelection);
 $('richColor').addEventListener('input',e=>{restoreRichSelection();document.execCommand('foreColor',false,e.target.value);saveRichSelection();syncRichEditor();});
-$('insertArticleLink').addEventListener('click',()=>{restoreRichSelection();const url=prompt('أدخل رابطًا يبدأ بـ https://');if(!url)return;if(!/^https:\\/\\//i.test(url)){message('appMsg','يجب أن يبدأ الرابط بـ https://');return;}document.execCommand('createLink',false,url);saveRichSelection();syncRichEditor();});
+$('insertArticleLink').addEventListener('click',()=>{restoreRichSelection();const url=prompt('أدخل رابطًا يبدأ بـ https://');if(!url)return;if(!url.toLowerCase().startsWith('https://')){message('appMsg','يجب أن يبدأ الرابط بـ https://');return;}document.execCommand('createLink',false,url);saveRichSelection();syncRichEditor();});
 $('richEditor').addEventListener('input',()=>{syncRichEditor();updateArticleQuality();});$('excerpt').addEventListener('input',()=>{updateArticlePreview();updateArticleQuality();});$('title').addEventListener('input',updateArticleQuality);$('image').addEventListener('change',updateArticleQuality);
 $('insertArticleImage').addEventListener('click',()=>$('inlineArticleImage').click());
 $('inlineArticleImage').addEventListener('change',async e=>{
