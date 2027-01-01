@@ -289,7 +289,15 @@ body{background:#f2f5f1}
   </div>
 
   <label>ملخص المقال</label>
-  <textarea id="excerpt" style="min-height:85px"></textarea>
+  <textarea id="excerpt" maxlength="220" style="min-height:85px" placeholder="اكتب ملخصًا جذابًا يوضح أهم ما يتضمنه المقال..."></textarea>
+  <div class="muted" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>يفضل أن يكون الملخص بين 70 و180 حرفًا.</span><span id="excerptCounter">0 / 220</span></div>
+  <div class="overview-box" style="margin:14px 0;padding:14px">
+   <h3 style="margin-top:0">معاينة الظهور في محركات البحث</h3>
+   <div id="searchPreviewTitle" style="color:#1a5e20;font-size:18px;font-weight:700">عنوان المقال سيظهر هنا</div>
+   <div id="searchPreviewUrl" dir="ltr" style="color:#64748b;font-size:12px;overflow-wrap:anywhere">العامري نيوز</div>
+   <div id="searchPreviewDescription" style="color:#475569;font-size:14px">سيظهر ملخص المقال هنا في نتائج البحث.</div>
+   <div class="muted" style="margin-top:8px">هذه معاينة إرشادية ولا تحفظ بيانات SEO مستقلة في قاعدة البيانات.</div>
+  </div>
 
   <label>محتوى المقال — محرر بصري</label>
   <textarea id="content" class="hidden" aria-hidden="true"></textarea>
@@ -968,7 +976,14 @@ function updateArticleQuality(){
  const passed=checks.filter(x=>x[0]).length;$('articleQuality').textContent='اجتاز '+passed+' من '+checks.length+' نقاط مراجعة تحريرية (إرشادية وليست شرطًا للحفظ).';
 }
 
-function updateArticlePreview(){const p=$('articlePreview');if(!p)return;updateArticleQuality();const summary=$('excerpt').value.trim();p.innerHTML=(summary?'<div class="preview-lead">'+escapeRichText(summary)+'</div>':'')+(cleanRichHtml($('richEditor').innerHTML)||'اكتب نص المقال لتظهر المعاينة هنا.');}
+function updateEditorialMetaPreview(){
+ const title=$('title').value.trim(),excerpt=$('excerpt').value.trim(),slug=$('slug').value.trim()||slugify(title||'article');
+ $('excerptCounter').textContent=excerpt.length+' / 220';
+ $('searchPreviewTitle').textContent=title||'عنوان المقال سيظهر هنا';
+ $('searchPreviewUrl').textContent='العامري نيوز › '+slug;
+ $('searchPreviewDescription').textContent=excerpt||'سيظهر ملخص المقال هنا في نتائج البحث.';
+}
+function updateArticlePreview(){const p=$('articlePreview');if(!p)return;updateArticleQuality();updateEditorialMetaPreview();const summary=$('excerpt').value.trim();p.innerHTML=(summary?'<div class="preview-lead">'+escapeRichText(summary)+'</div>':'')+(cleanRichHtml($('richEditor').innerHTML)||'اكتب نص المقال لتظهر المعاينة هنا.');}
 function loadRichEditor(v){const x=String(v||''),isHtml=/<(p|div|h2|h3|ul|ol|li|blockquote|img|figure|strong|b|em|i|u|hr)\\b/i.test(x);$('richEditor').innerHTML=isHtml?cleanRichHtml(x):markdownEditor(x);richSavedRange=null;syncRichEditor();}
 document.querySelectorAll('.rich-toolbar button').forEach(b=>b.addEventListener('mousedown',e=>{if(e.button===0)e.preventDefault();}));
 $('richEditor').addEventListener('keyup',saveRichSelection);
@@ -980,7 +995,7 @@ $('richBlock').addEventListener('change',e=>{restoreRichSelection();document.exe
 $('richColor').addEventListener('mousedown',saveRichSelection);
 $('richColor').addEventListener('input',e=>{restoreRichSelection();document.execCommand('foreColor',false,e.target.value);saveRichSelection();syncRichEditor();});
 $('insertArticleLink').addEventListener('click',()=>{restoreRichSelection();const url=prompt('أدخل رابطًا يبدأ بـ https://');if(!url)return;if(!url.toLowerCase().startsWith('https://')){message('appMsg','يجب أن يبدأ الرابط بـ https://');return;}document.execCommand('createLink',false,url);saveRichSelection();syncRichEditor();});
-$('richEditor').addEventListener('input',()=>{syncRichEditor();updateArticleQuality();});$('excerpt').addEventListener('input',()=>{updateArticlePreview();updateArticleQuality();});$('title').addEventListener('input',updateArticleQuality);$('image').addEventListener('change',updateArticleQuality);
+$('richEditor').addEventListener('input',()=>{syncRichEditor();updateArticleQuality();});$('excerpt').addEventListener('input',()=>{updateArticlePreview();updateArticleQuality();});$('title').addEventListener('input',()=>{updateArticleQuality();updateEditorialMetaPreview();});$('slug').addEventListener('input',updateEditorialMetaPreview);$('image').addEventListener('change',updateArticleQuality);
 $('insertArticleImage').addEventListener('click',()=>$('inlineArticleImage').click());
 $('inlineArticleImage').addEventListener('change',async e=>{
  const f=e.target.files?.[0];if(!f)return;
