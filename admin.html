@@ -1016,9 +1016,9 @@ function syncRichEditor(){$('content').value=cleanRichHtml($('richEditor').inner
 
 function updateWritingStats(){
  const editor=$('richEditor');if(!editor)return;
- const plain=(editor.innerText||editor.textContent||'').replace(/\\u00a0/g,' ').trim();
- const words=plain?plain.split(/\\s+/).filter(Boolean).length:0;
- const chars=plain.replace(/\\s/g,'').length;
+ const plain=(editor.innerText||editor.textContent||'').replace(/\u00a0/g,' ').trim();
+ const words=plain?plain.split(/\s+/).filter(Boolean).length:0;
+ const chars=plain.replace(/\s/g,'').length;
  const headings=editor.querySelectorAll('h2,h3').length;
  const paragraphs=Array.from(editor.querySelectorAll('p')).filter(p=>p.innerText.trim()).length;
  const minutes=words?Math.max(1,Math.ceil(words/200)):0;
