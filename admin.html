@@ -325,6 +325,7 @@ body{background:#f2f5f1}
     <button type="button" class="editor-template-btn" data-editor-template="section">＋ قسم جديد</button>
     <button type="button" class="editor-template-btn" data-editor-template="subsection">＋ عنوان فرعي</button>
     <button type="button" class="editor-template-btn" data-editor-template="important">★ معلومة مهمة</button>
+    <button type="button" class="editor-template-btn" data-editor-template="fullarticle">▤ هيكل مقال كامل</button>
    </div>
    <div class="editor-help"><strong>طريقة التنسيق:</strong> اختر «عنوان رئيسي» للأفكار الأساسية، و«عنوان فرعي» للتفاصيل، واستخدم «معلومة مهمة» لإبراز الأرقام أو التوصيات. حدّد النص أولًا إذا أردت تغيير تنسيقه.</div>
    <div id="richEditor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="ابدأ كتابة مقالك هنا..."></div>
@@ -1010,7 +1011,8 @@ document.querySelectorAll('[data-editor-template]').forEach(b=>b.addEventListene
  const templates={
   section:'<h2>اكتب العنوان الرئيسي هنا</h2><p>اكتب شرح الفكرة الأساسية في هذه الفقرة...</p>',
   subsection:'<h3>اكتب العنوان الفرعي هنا</h3><p>أضف التفاصيل والمعلومات المرتبطة بهذا العنوان...</p>',
-  important:'<blockquote><strong>معلومة مهمة:</strong> اكتب هنا رقمًا أو توصية أو نتيجة تستحق إبرازها للقارئ.</blockquote><p><br></p>'
+  important:'<blockquote><strong>معلومة مهمة:</strong> اكتب هنا رقمًا أو توصية أو نتيجة تستحق إبرازها للقارئ.</blockquote><p><br></p>',
+  fullarticle:'<p>اكتب مقدمة قصيرة تجذب القارئ وتوضح موضوع المقال وأهميته.</p><h2>خلفية الموضوع وأهميته</h2><p>اشرح خلفية الموضوع وأسباب الاهتمام به.</p><h2>التفاصيل والمحاور الرئيسية</h2><h3>المحور الأول</h3><p>اكتب المعلومات والبيانات والتفاصيل هنا.</p><h3>المحور الثاني</h3><p>أضف بقية التفاصيل والأمثلة والنتائج.</p><blockquote><strong>أهم ما يجب تذكره:</strong> اكتب خلاصة أو توصية مهمة للقارئ.</blockquote><h2>التوصيات والخلاصة</h2><ul><li>التوصية الأولى</li><li>التوصية الثانية</li><li>التوصية الثالثة</li></ul><p>اختم المقال بخلاصة واضحة أو رسالة للقارئ.</p>'
  };
  document.execCommand('insertHTML',false,templates[b.dataset.editorTemplate]);
  saveRichSelection();syncRichEditor();updateArticleQuality();
