@@ -198,6 +198,14 @@
     }
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+      #featured-news-zone{padding-top:42px!important;padding-bottom:24px!important}
+    #featured-news-zone h2{letter-spacing:-.7px}
+    #featured-news-grid{align-items:stretch}
+    #featured-news-grid>button:first-child{min-height:390px!important;border:1px solid rgba(255,255,255,.12)}
+    #featured-news-grid>button:first-child img{transition:transform .7s ease}
+    #featured-news-grid>button:first-child:hover img{transform:scale(1.04)}
+    .featured-side-card{min-height:112px}
+    @media(max-width:640px){#featured-news-zone{padding-top:28px!important}#featured-news-grid>button:first-child{min-height:330px!important}}
   </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   </head>
@@ -354,6 +362,11 @@
     </div>
   </section>
 
+  <!-- EDITORIAL FEATURED NEWS -->
+  <section id="featured-news-zone" class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-3">
+    <div class="flex items-center justify-between gap-3 mb-5"><div><span class="text-xs font-extrabold text-amber-700">اختيارات التحرير</span><h2 class="text-2xl sm:text-3xl font-black text-brand-greenDark mt-1">أهم الأخبار والتقارير</h2></div><a href="#content-section" class="text-sm font-bold text-brand-green">كل الأخبار <i class="fa-solid fa-arrow-left mr-1"></i></a></div>
+    <div id="featured-news-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5"><div class="lg:col-span-8 rounded-2xl bg-white border border-gray-200 p-6 text-gray-500">جارٍ تحميل أبرز الأخبار...</div></div>
+  </section>
   <!-- ================= 4. DYNAMIC CONTENT GRID ================= -->
   <main id="content-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
     <!-- Section Title & Filter Bar -->
@@ -1469,6 +1482,38 @@ document.getElementById('share-message').textContent = '';
       modal.classList.remove('flex');
     }
 
+
+    function renderFeaturedNews() {
+      const host = document.getElementById('featured-news-grid');
+      if (!host) return;
+      const picks = articles.slice(0, 4);
+      const safe = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      if (!picks.length) {
+        host.innerHTML = '<div class="lg:col-span-12 rounded-2xl bg-white border border-gray-200 p-7 text-center text-gray-500">لا توجد أخبار منشورة حاليًا.</div>';
+        return;
+      }
+      const media = item => item.image_url
+        ? '<img src="' + safe(item.image_url) + '" alt="' + safe(item.title) + '" loading="lazy" class="w-full h-full object-cover" onerror="this.style.display=\'none\'">'
+        : '<div class="w-full h-full min-h-32 bg-gradient-to-br from-green-900 to-emerald-600 flex items-center justify-center"><i class="fa-solid fa-newspaper text-5xl text-white/50"></i></div>';
+      const lead = picks[0];
+      let side = '';
+      picks.slice(1).forEach(item => {
+        side += '<button type="button" onclick="openArticleModalById(\'' + safe(item.id) + '\')" class="featured-side-card text-right bg-white rounded-xl border border-gray-200 p-3 flex gap-3 items-center hover:border-green-300 hover:shadow-md transition">' +
+          '<div class="w-28 h-20 sm:w-32 sm:h-24 shrink-0 overflow-hidden rounded-lg bg-green-50">' + media(item) + '</div>' +
+          '<div class="min-w-0"><span class="text-[11px] font-extrabold text-amber-700">' + safe(item.category) + '</span>' +
+          '<h3 class="font-extrabold text-sm sm:text-base leading-relaxed text-gray-900 mt-1">' + safe(item.title) + '</h3>' +
+          '<span class="text-[11px] text-gray-500 mt-1 block">' + safe(item.date) + '</span></div></button>';
+      });
+      host.innerHTML =
+        '<button type="button" onclick="openArticleModalById(\'' + safe(lead.id) + '\')" class="lg:col-span-8 text-right group relative min-h-[300px] sm:min-h-[390px] rounded-2xl overflow-hidden bg-slate-900 shadow-lg">' +
+          '<div class="absolute inset-0">' + media(lead) + '<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/5"></div></div>' +
+          '<div class="absolute bottom-0 right-0 left-0 p-5 sm:p-8 text-white"><span class="inline-flex rounded-full bg-amber-400 text-green-950 px-3 py-1 text-xs font-black mb-3">' + safe(lead.category) + '</span>' +
+          '<h3 class="text-xl sm:text-3xl font-black leading-relaxed max-w-3xl">' + safe(lead.title) + '</h3>' +
+          '<p class="text-sm sm:text-base text-white/85 leading-relaxed mt-2 max-w-3xl">' + safe(lead.summary) + '</p>' +
+          '<span class="inline-flex items-center gap-2 text-amber-200 font-extrabold text-sm mt-4">اقرأ التقرير <i class="fa-solid fa-arrow-left"></i></span></div></button>' +
+          '<div class="lg:col-span-4 flex flex-col gap-3">' + (side || '<div class="rounded-xl bg-white border border-gray-200 p-5 text-sm text-gray-500">تابع أحدث التقارير والأخبار الزراعية.</div>') + '</div>';
+    }
+
     // --- Newsletter Form ---
     document.getElementById('newsletter-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1481,6 +1526,7 @@ document.getElementById('share-message').textContent = '';
   initDate();
   renderNav();
   await loadPublishedArticles();
+  renderFeaturedNews();
   renderArticles('news', '');
   renderMarketTable();
   renderConsultations();
