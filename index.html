@@ -998,6 +998,13 @@ document.getElementById('share-message').textContent = '';
         <div class="whitespace-pre-line leading-8">${article.content}</div>
         ${article.video_url ? `<div class="mt-6"><video class="w-full rounded-xl bg-black" controls playsinline preload="metadata"><source src="${article.video_url}">عذرًا، لا يدعم متصفحك تشغيل هذا الفيديو.</video></div>` : ''}
       `;
+      const articleVideo = document.querySelector('#modal-body video');
+      if (articleVideo) {
+        articleVideo.muted = false;
+        articleVideo.defaultMuted = false;
+        articleVideo.volume = 1;
+        articleVideo.removeAttribute('muted');
+      }
       const modal = document.getElementById('article-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
