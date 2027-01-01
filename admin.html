@@ -455,11 +455,21 @@ body{background:#f2f5f1}
 
   <div class="grid">
    <div>
-    <label>حالة المقال</label>
+    <label>حالة النشر على الموقع</label>
     <select id="status">
-     <option value="draft">مسودة</option>
+     <option value="draft">غير منشور</option>
      <option value="published">نشر الآن</option>
     </select>
+   </div>
+   <div>
+    <label>مرحلة العمل التحريري</label>
+    <select id="editorialStage" disabled>
+     <option value="draft">مسودة</option>
+     <option value="review">قيد المراجعة</option>
+     <option value="ready">جاهز للنشر</option>
+     <option value="published">منشور</option>
+    </select>
+    <small id="workflowMigrationHint" class="muted">يتطلب تفعيل عمود مراحل العمل التحريري في قاعدة البيانات.</small>
    </div>
 
    <div>
@@ -481,7 +491,8 @@ body{background:#f2f5f1}
   <h2>إدارة الأخبار والمقالات</h2>
   <div class="article-filters">
    <input id="articleSearch" type="search" placeholder="ابحث بعنوان الخبر أو الرابط المختصر...">
-   <select id="articleStatusFilter"><option value="all">كل الحالات</option><option value="published">منشور</option><option value="draft">مسودة</option></select>
+   <select id="articleStatusFilter"><option value="all">كل حالات النشر</option><option value="published">منشور على الموقع</option><option value="draft">غير منشور</option></select>
+   <select id="articleStageFilter"><option value="all">كل مراحل التحرير</option><option value="draft">مسودة</option><option value="review">قيد المراجعة</option><option value="ready">جاهز للنشر</option><option value="published">منشور</option></select>
    <select id="articleSort"><option value="newest">الأحدث أولًا</option><option value="oldest">الأقدم أولًا</option><option value="title">ترتيب العنوان</option></select>
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span id="articleResultCount" class="muted">—</span><div class="actions"><button type="button" class="secondary" id="exportArticlesBtn">تصدير CSV</button><button class="secondary" id="refreshBtn">تحديث القائمة</button></div></div>
@@ -1056,6 +1067,7 @@ async function loadCategories(){
 
 /* تحميل المقالات */
 let newsroomArticles=[];
+let editorialWorkflowAvailable=false;
 let mediaMetadataMap=new Map();
 let mediaMetadataAvailable=false;
 
@@ -1127,8 +1139,8 @@ function exportArticlesCsv(){
 }
 
 function renderArticleList(){
- const box=$('articlesList'),term=$('articleSearch').value.trim().toLocaleLowerCase('ar'),status=$('articleStatusFilter').value,sort=$('articleSort').value;
- let rows=newsroomArticles.filter(a=>(status==='all'||a.status===status)&&(!term||String(a.title||'').toLocaleLowerCase('ar').includes(term)||String(a.slug||'').toLocaleLowerCase('ar').includes(term)));
+ const box=$('articlesList'),term=$('articleSearch').value.trim().toLocaleLowerCase('ar'),status=$('articleStatusFilter').value,stage=$('articleStageFilter').value,sort=$('articleSort').value;
+ let rows=newsroomArticles.filter(a=>(status==='all'||a.status===status)&&(stage==='all'||a.editorial_stage===stage)&&(!term||String(a.title||'').toLocaleLowerCase('ar').includes(term)||String(a.slug||'').toLocaleLowerCase('ar').includes(term)));
  if(sort==='oldest')rows.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
  else if(sort==='title')rows.sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ar'));
  else rows.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
@@ -1143,7 +1155,8 @@ function renderArticleList(){
   const title=document.createElement('strong');title.className='article-title';title.textContent=a.title||'بدون عنوان';
   const small=document.createElement('div');small.className='article-meta';
   const date=a.created_at?new Date(a.created_at).toLocaleDateString('ar-EG',{year:'numeric',month:'short',day:'numeric'}):'';
-  small.textContent=(a.status==='published'?'منشور':'مسودة')+' • '+(a.categories?.name||'بدون تصنيف')+' • '+date+(a.video_url?' • فيديو':'')+(a.image_url?' • صورة':'');
+  const stageLabels={draft:'مسودة',review:'قيد المراجعة',ready:'جاهز للنشر',published:'منشور'};
+  small.textContent=(a.status==='published'?'منشور على الموقع':'غير منشور')+' • المرحلة: '+(stageLabels[a.editorial_stage]||'مسودة')+' • '+(a.categories?.name||'بدون تصنيف')+' • '+date+(a.video_url?' • فيديو':'')+(a.image_url?' • صورة':'');
   info.append(title,small);
   const actions=document.createElement('div');actions.className='actions';
   const edit=document.createElement('button');edit.className='secondary';edit.textContent='تحرير';edit.onclick=()=>{switchAdminView('articleEditorPanel');editArticle(a.id);};
@@ -1155,15 +1168,23 @@ function renderArticleList(){
 }
 async function loadArticles(){
  const box=$('articlesList');box.textContent='جارٍ تحميل المقالات...';
- const {data,error}=await db.from('articles')
-  .select('id,title,slug,status,created_at,published_at,image_url,video_url,content,categories(name)')
+ let {data,error}=await db.from('articles')
+  .select('id,title,slug,status,editorial_stage,created_at,published_at,image_url,video_url,content,categories(name)')
   .order('created_at',{ascending:false});
+ editorialWorkflowAvailable=!error;
+ if(error&&/editorial_stage|column/i.test(error.message||'')){
+  const fallback=await db.from('articles').select('id,title,slug,status,created_at,published_at,image_url,video_url,content,categories(name)').order('created_at',{ascending:false});
+  data=fallback.data;error=fallback.error;editorialWorkflowAvailable=false;
+  if(!error)$("workflowMigrationHint").textContent='شغّل ملف supabase-editorial-workflow.sql في Supabase لتفعيل المراحل وحفظها.';
+ }
+ $('editorialStage').disabled=!editorialWorkflowAvailable;
+ if(editorialWorkflowAvailable)$('workflowMigrationHint').textContent='مرحلة التحرير مستقلة عن حالة النشر؛ «جاهز للنشر» لا ينشر المقال تلقائيًا.';
  if(error){box.textContent='تعذر تحميل المقالات: '+error.message;return;}
- newsroomArticles=data||[];
+ newsroomArticles=(data||[]).map(a=>({...a,editorial_stage:a.editorial_stage||(a.status==='published'?'published':'draft')}));
  await loadMediaMetadata();
  renderDashboardStats(newsroomArticles);renderMediaLibrary(newsroomArticles);renderArticleList();
 }
-['articleSearch','articleStatusFilter','articleSort'].forEach(id=>$(id).addEventListener(id==='articleSearch'?'input':'change',renderArticleList));
+['articleSearch','articleStatusFilter','articleStageFilter','articleSort'].forEach(id=>$(id).addEventListener(id==='articleSearch'?'input':'change',renderArticleList));
 
 /* تقويم غرفة الأخبار: عرض التواريخ الفعلية المسجلة */
 let calendarCursor=new Date();
@@ -1313,17 +1334,17 @@ async function saveArticle(){
   const requestedSlug = $('slug').value.trim() || title;
   const slug = await makeUniqueSlug(requestedSlug,id);
 
+  const selectedStage=$('editorialStage').value;
+  if(editorialWorkflowAvailable&&selectedStage==='published'&&$('status').value!=='published'){
+   message('appMsg','لجعل المرحلة «منشور»، اختر أيضًا «نشر الآن» في حالة النشر على الموقع.');return;
+  }
   const payload = {
-   title,
-   slug,
-   excerpt:$('excerpt').value.trim(),
-   content,
+   title,slug,excerpt:$('excerpt').value.trim(),content,
    category_id:$('category').value ? Number($('category').value) : null,
-   status:$('status').value,
-   author_id:user.id,
-   updated_at:new Date().toISOString(),
+   status:$('status').value,author_id:user.id,updated_at:new Date().toISOString(),
    published_at:$('status').value==='published' ? new Date().toISOString() : null
   };
+  if(editorialWorkflowAvailable)payload.editorial_stage=$('status').value==='published'?'published':selectedStage;
   // احفظ الروابط دائمًا، بما فيها null عند إلغاء ربط وسيط من المقال.
   // لا نحذف الملفات من التخزين؛ فقد تكون مستخدمة في مقالات أخرى.
   payload.image_url = image_url;
@@ -1370,6 +1391,7 @@ async function editArticle(id){
  loadRichEditor(data.content || '');
  $('category').value = data.category_id || '';
  $('status').value = data.status;
+ $('editorialStage').value = data.editorial_stage|| (data.status==='published'?'published':'draft');
  $('image').value = '';
  setSelectedArticleImage(data.image_url||'',data.title||'');
  $('video').value = '';
@@ -1407,6 +1429,7 @@ function clearForm(){
 
  $('category').value = '';
  $('status').value = 'draft';
+ $('editorialStage').value = 'draft';
  $('image').value = '';
  setSelectedArticleImage('','');
  $('video').value = '';
