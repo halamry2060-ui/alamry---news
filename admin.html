@@ -427,6 +427,11 @@ body{background:#f2f5f1}
   <section class="editorial-assistant" aria-labelledby="assistantHeading">
    <h3 id="assistantHeading">مساعد المراجعة والتحرير الذكي</h3>
    <p>جهّز طلبًا احترافيًا لمراجعة المقال باستخدام ChatGPT. لن يُرسل محتوى المقال تلقائيًا؛ أنت من يقرر نسخه وإرساله.</p>
+   <div class="overview-box" style="margin:12px 0;padding:13px;background:#fff;border:1px solid #e1e9de;border-radius:10px">
+    <h4 style="margin:0 0 8px;color:#174c20;font-size:15px">الفحص التحريري الأولي</h4>
+    <p class="muted" style="margin:0 0 8px">يفحص النص محليًا بحثًا عن التكرار وطول الفقرات وبعض مؤشرات العنوان. هذه مؤشرات آلية أولية وليست تدقيقًا لغويًا أو تحققًا من صحة المعلومات.</p>
+    <div id="editorialDiagnostics" aria-live="polite" style="display:grid;gap:6px"><span class="muted">ابدأ الكتابة لعرض الملاحظات.</span></div>
+   </div>
    <div class="assistant-actions">
     <button type="button" id="prepareReviewPrompt">إعداد طلب المراجعة</button>
     <button type="button" class="secondary" id="copyReviewPrompt">نسخ الطلب</button>
@@ -1552,6 +1557,7 @@ function updateArticleQuality(){
  ];
  const score=criteria.reduce((sum,item)=>sum+(item.ok?item.points:item.partial?Math.round(item.points/2):0),0);
  updateWritingStats();
+ runEditorialDiagnostics();
  const ul=$('qualityChecklist');ul.innerHTML='';
  checks.forEach(([ok,label,applicable])=>{const li=document.createElement('li');li.textContent=(ok?'✓ ':'○ ')+label;li.className=ok?'good':'';if(!applicable)li.style.opacity='.6';ul.append(li);});
  const number=$('qualityScoreNumber');if(number)number.textContent=score+'/100';
@@ -1596,10 +1602,52 @@ $('richColor').addEventListener('mousedown',saveRichSelection);
 $('richColor').addEventListener('input',e=>{restoreRichSelection();document.execCommand('foreColor',false,e.target.value);saveRichSelection();syncRichEditor();});
 $('insertArticleLink').addEventListener('click',()=>{restoreRichSelection();const url=prompt('أدخل رابطًا يبدأ بـ https://');if(!url)return;if(!url.toLowerCase().startsWith('https://')){message('appMsg','يجب أن يبدأ الرابط بـ https://');return;}document.execCommand('createLink',false,url);saveRichSelection();syncRichEditor();});
 $('richEditor').addEventListener('input',()=>{syncRichEditor();updateArticleQuality();});
+function runEditorialDiagnostics(){
+ const title=$('title').value.trim();
+ const editor=$('richEditor');
+ const plain=(editor.innerText||editor.textContent||'').replace(/\\u00a0/g,' ').trim();
+ const host=$('editorialDiagnostics');if(!host)return;
+ const notes=[];
+ if(!title)notes.push(['أدخل عنوانًا واضحًا للمقال.','warn']);
+ else{
+  if(title.length<25)notes.push(['العنوان قصير؛ أضف موضوع الخبر أو زاويته الأساسية.','warn']);
+  if(title.length>90)notes.push(['العنوان طويل؛ اختصره مع الحفاظ على المعلومة الأساسية.','warn']);
+  if(/^(أخبار|تقرير|عاجل|هام|موضوع مهم)[\\s:：-]*$/i.test(title))notes.push(['العنوان عام ولا يوضح موضوع المقال.','warn']);
+  if(/[!?؟]{2,}/.test(title))notes.push(['تجنب تكرار علامات التعجب أو الاستفهام في العنوان.','warn']);
+ }
+ if(!plain){notes.push(['أضف نص المقال لبدء الفحص.','warn']);}
+ else{
+  const paragraphs=Array.from(editor.querySelectorAll('p')).map(p=>(p.innerText||p.textContent||'').trim()).filter(Boolean);
+  const longParagraphs=paragraphs.filter(p=>p.split(/\\s+/).length>120).length;
+  if(longParagraphs)notes.push(['هناك '+longParagraphs+' فقرة طويلة تتجاوز 120 كلمة؛ قسّمها لتسهيل القراءة.','warn']);
+  const sentences=plain.split(/[.!؟?؛؛\\n]+/).map(s=>s.trim()).filter(s=>s.length>25);
+  const normalized=sentences.map(s=>s.replace(/[ً-ٟـ]/g,'').replace(/[\\s،,:؛.!؟?]+/g,' ').trim().toLocaleLowerCase('ar'));
+  const seen=new Set();let duplicateSentences=0;
+  normalized.forEach(s=>{if(seen.has(s))duplicateSentences++;else seen.add(s);});
+  if(duplicateSentences)notes.push(['رُصدت '+duplicateSentences+' جملة مكررة حرفيًا أو شبه حرفيًا؛ راجعها.','warn']);
+  const words=plain.toLocaleLowerCase('ar').match(/[\\p{L}\\p{N}]{3,}/gu)||[];
+  const stop=new Set(['على','إلى','الى','هذا','هذه','ذلك','تلك','هناك','التي','الذي','كما','حيث','بعد','قبل','من','في','عن','مع','وقد','كان','كانت','يكون','تكون','أنه','إنه','أن','إن','هو','هي','تم','لدى','بين']);
+  const counts=new Map();
+  words.forEach(w=>{if(!stop.has(w))counts.set(w,(counts.get(w)||0)+1);});
+  const repeated=[...counts.entries()].filter(([w,n])=>n>=6).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if(repeated.length)notes.push(['تكررت كلمات بصورة لافتة: '+repeated.map(([w,n])=>w+' ('+n+')').join('، ')+'. تأكد أن التكرار ضروري.','warn']);
+  if(plain.length<350)notes.push(['المحتوى موجز؛ تحقق من اكتمال التفاصيل والسياق والإجابة عن أسئلة القارئ.','info']);
+  if(!editor.querySelector('h2,h3'))notes.push(['لا توجد عناوين فرعية؛ أضف عناوين تقسم الموضوع إلى محاور.','info']);
+  if(!/[.!؟]$/.test(plain))notes.push(['راجع نهاية الفقرات وعلامات الترقيم.','info']);
+ }
+ host.innerHTML='';
+ if(!notes.length)notes.push(['لم تظهر مؤشرات آلية تستدعي التنبيه. راجع النص بشريًا قبل النشر.','good']);
+ notes.forEach(([textValue,kind])=>{
+  const item=document.createElement('div');
+  item.textContent=(kind==='good'?'✓ ':kind==='warn'?'⚠ ':'• ')+textValue;
+  item.style.cssText='padding:7px 9px;border-radius:7px;font-size:12px;line-height:1.7;background:'+(kind==='warn'?'#fff7e8':kind==='good'?'#edf7ed':'#f3f6f2')+';color:'+(kind==='warn'?'#79520d':kind==='good'?'#23632c':'#526052');
+  host.append(item);
+ });
+}
 function buildEditorialReviewPrompt(){
  const title=$('title').value.trim(),summary=$('excerpt').value.trim(),content=$('richEditor').innerText.trim();
  if(!title||!content){$('assistantStatus').textContent='أدخل عنوان المقال ومحتواه أولًا.';return;}
- const prompt='تصرّف كمحرر صحفي متخصص في الإعلام الزراعي المصري والعربي. راجع المقال التالي مراجعة مهنية دون اختلاق معلومات أو أرقام أو مصادر.\n\nالمطلوب:\n1) تقييم العنوان واقتراح 3 عناوين جذابة ودقيقة.\n2) تحسين المقدمة والملخص مع الحفاظ على المعنى.\n3) تنظيم المحتوى إلى عناوين رئيسية وفرعية واضحة.\n4) تصحيح اللغة والنحو وعلامات الترقيم وإزالة التكرار والحشو.\n5) إبراز المعلومات والتوصيات المهمة، والتنبيه إلى أي ادعاء يحتاج مصدرًا أو تحققًا.\n6) كتابة خاتمة مناسبة.\n7) تقديم النسخة المحررة كاملة، مع عدم تغيير الحقائق أو إضافة معلومات غير موجودة.\n\nعنوان المقال: '+title+'\n\nالملخص الحالي: '+(summary||'غير متوفر')+'\n\nنص المقال:\n'+content;
+ const prompt='تصرّف كمحرر صحفي متخصص في الإعلام الزراعي المصري والعربي. راجع المقال التالي مراجعة مهنية دون اختلاق معلومات أو أرقام أو مصادر.\n\nالمطلوب:\n1) تقييم العنوان واقتراح 3 عناوين جذابة ودقيقة.\n2) تحسين المقدمة والملخص مع الحفاظ على المعنى.\n3) تنظيم المحتوى إلى عناوين رئيسية وفرعية واضحة.\n4) تصحيح اللغة والنحو وعلامات الترقيم وإزالة التكرار والحشو.\n5) إبراز المعلومات والتوصيات المهمة، والتنبيه إلى أي ادعاء يحتاج مصدرًا أو تحققًا.\n6) رصد الجمل والأفكار المتكررة، واقتراح حذف التكرار دون فقد المعلومات.\n7) مراجعة طول الفقرات وسهولة القراءة، واقتراح تقسيم الفقرات الطويلة.\n8) مراجعة العناوين الرئيسية والفرعية، واقتراح بدائل محددة غير مضللة.\n9) تدقيق الإملاء والنحو وعلامات الترقيم مع توضيح المواضع التي تحتاج مراجعة.\n10) كتابة خاتمة مناسبة.\n11) تقديم النسخة المحررة كاملة، مع عدم تغيير الحقائق أو إضافة معلومات غير موجودة، ووضع [بحاجة إلى مصدر] بجوار أي معلومة غير موثقة.\n\nعنوان المقال: '+title+'\n\nالملخص الحالي: '+(summary||'غير متوفر')+'\n\nنص المقال:\n'+content;
  $('reviewPrompt').value=prompt;
  $('assistantStatus').textContent='تم إعداد طلب المراجعة. راجعه ثم اضغط «نسخ الطلب» وأرسله في محادثة ChatGPT؛ لن يتم تعديل المقال أو إرساله تلقائيًا.';
 }
