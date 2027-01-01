@@ -142,6 +142,15 @@ body{background:#f2f5f1}
 .media-card img{width:100%;height:135px;object-fit:cover;display:block}
 .media-card .media-info{padding:10px;font-size:12px}
 .media-card a{color:#17551e;font-weight:700;text-decoration:none}
+.media-library-tools{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;gap:9px;align-items:center;margin:14px 0}
+.media-library-tools input,.media-library-tools select{width:100%;min-width:0}
+.media-library-tools #mediaLibraryCount{font-size:12px;white-space:nowrap}
+.media-card{min-width:0}
+.media-card img{height:150px}
+.media-card .media-info{overflow-wrap:anywhere}
+.media-card button{margin-top:8px;padding:6px 10px;font-size:12px}
+@media(max-width:600px){.media-library-tools{grid-template-columns:1fr 1fr}.media-library-tools input{grid-column:1/-1}.media-library-tools #mediaLibraryCount{grid-column:1/-1}}
+
 .panel{border:1px solid var(--line);box-shadow:0 5px 20px #163d1608}
 @media(max-width:900px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{position:static;padding:9px}.admin-nav{display:flex;overflow-x:auto;gap:6px}.admin-nav button{white-space:nowrap;width:auto;flex:0 0 auto}.sidebar-caption{display:none}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.admin-layout{padding:0 10px;margin:12px auto;gap:12px}.stat-card{padding:12px}.stat-card .stat-value{font-size:23px}.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.media-card img{height:105px}.admin-topline h2{font-size:19px}}
@@ -420,7 +429,7 @@ body{background:#f2f5f1}
  </div>
  </section>
    <section id="mediaLibraryPanel" class="dashboard-view">
-    <div class="overview-box"><h3>مكتبة الصور والفيديو</h3><p class="muted">الوسائط المستخدمة في المواد المنشورة والمسودات. لإضافة وسائط جديدة استخدم محرر المقال.</p><div id="mediaLibraryGrid" class="media-grid">جارٍ تحميل الوسائط...</div></div>
+    <div class="overview-box"><h3>مكتبة الصور والفيديو</h3><p class="muted">استعرض الوسائط المرتبطة بالمقالات، وابحث بعنوان المادة أو صفِّ النتائج حسب النوع. لإضافة وسائط جديدة استخدم محرر المقال.</p><div class="media-library-tools"><input id="mediaSearch" type="search" placeholder="ابحث بعنوان المقال..." aria-label="البحث في مكتبة الوسائط"><select id="mediaTypeFilter" aria-label="تصفية نوع الوسائط"><option value="all">كل الوسائط</option><option value="صورة">الصور فقط</option><option value="فيديو">الفيديوهات فقط</option></select><span id="mediaLibraryCount" class="muted" aria-live="polite">جارٍ تحميل الوسائط...</span></div><div id="mediaLibraryGrid" class="media-grid">جارٍ تحميل الوسائط...</div></div>
    </section>
    <section id="editorialCalendarPanel" class="dashboard-view">
     <div class="overview-box">
@@ -590,13 +599,27 @@ function renderDashboardStats(rows){
  if(!rows.length){recent.textContent='لا توجد مواد تحريرية بعد.';return;}
  rows.slice(0,6).forEach(a=>{const row=document.createElement('div');row.className='recent-row';const title=document.createElement('strong');title.textContent=a.title||'بدون عنوان';const meta=document.createElement('small');meta.textContent=a.status==='published'?'منشور':'مسودة';row.append(title,meta);recent.append(row);});
 }
+$('mediaSearch').addEventListener('input',()=>renderMediaLibrary(newsroomArticles));
+$('mediaTypeFilter').addEventListener('change',()=>renderMediaLibrary(newsroomArticles));
+
 function renderMediaLibrary(rows){
  const grid=$('mediaLibraryGrid');if(!grid)return;grid.innerHTML='';
  const media=[];
- rows.forEach(a=>{if(a.image_url)media.push({url:a.image_url,title:a.title,type:'صورة'});if(a.video_url)media.push({url:a.video_url,title:a.title,type:'فيديو'});});
- if(!media.length){grid.textContent='لا توجد صور أو فيديوهات مرتبطة بالمقالات حتى الآن.';return;}
- media.forEach(m=>{const card=document.createElement('div');card.className='media-card';if(m.type==='صورة'){const img=document.createElement('img');img.src=m.url;img.alt=m.title;card.append(img);}else{const video=document.createElement('video');video.src=m.url;video.controls=true;video.preload='metadata';video.style.cssText='width:100%;height:135px;object-fit:contain;background:#172018';card.append(video);}const info=document.createElement('div');info.className='media-info';const name=document.createElement('div');name.textContent=m.title;const link=document.createElement('a');link.href=m.url;link.target='_blank';link.rel='noopener';link.textContent='فتح '+m.type;info.append(name,document.createElement('br'),link);card.append(info);grid.append(card);});
+ (rows||[]).forEach(a=>{if(a.image_url)media.push({url:a.image_url,title:a.title||'مقال بدون عنوان',type:'صورة'});if(a.video_url)media.push({url:a.video_url,title:a.title||'مقال بدون عنوان',type:'فيديو'});});
+ const term=($('mediaSearch')?.value||'').trim().toLocaleLowerCase('ar'),type=$('mediaTypeFilter')?.value||'all';
+ const filtered=media.filter(m=>(type==='all'||m.type===type)&&m.title.toLocaleLowerCase('ar').includes(term));
+ $('mediaLibraryCount').textContent='عرض '+filtered.length+' من '+media.length+' وسيط';
+ if(!filtered.length){grid.textContent=media.length?'لا توجد نتائج مطابقة لبحثك.':'لا توجد صور أو فيديوهات مرتبطة بالمقالات حتى الآن.';return;}
+ filtered.forEach(m=>{
+  const card=document.createElement('div');card.className='media-card';
+  if(m.type==='صورة'){const img=document.createElement('img');img.src=m.url;img.alt=m.title;img.loading='lazy';img.onerror=()=>{img.alt='تعذر تحميل الصورة';img.style.display='none';};card.append(img);}
+  else{const video=document.createElement('video');video.src=m.url;video.controls=true;video.preload='metadata';video.playsInline=true;video.style.cssText='width:100%;height:150px;object-fit:contain;background:#172018';card.append(video);}
+  const info=document.createElement('div');info.className='media-info';const name=document.createElement('div');name.textContent=m.title;const kind=document.createElement('small');kind.textContent=m.type;const link=document.createElement('a');link.href=m.url;link.target='_blank';link.rel='noopener';link.textContent='فتح '+m.type;
+  const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='نسخ الرابط';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(m.url);copy.textContent='تم النسخ';}catch(e){const temp=document.createElement('textarea');temp.value=m.url;document.body.append(temp);temp.select();const ok=document.execCommand('copy');temp.remove();copy.textContent=ok?'تم النسخ':'انسخ الرابط من زر الفتح';}});
+  info.append(name,kind,document.createElement('br'),link,copy);card.append(info);grid.append(card);
+ });
 }
+
 
 /* تحميل التصنيفات */
 async function loadCategories(){
