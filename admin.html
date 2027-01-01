@@ -1424,10 +1424,11 @@ function renderInlineMediaPicker(){
   const related=document.createElement('small');related.textContent='مرتبطة بـ '+item.articles.length+' مقال';related.style.color='#687568';
   const use=document.createElement('button');use.type='button';use.textContent='إدراج في موضع المؤشر';use.addEventListener('mousedown',e=>e.preventDefault());
   use.addEventListener('click',()=>{
+   $('inlineMediaPicker').close();
    restoreRichSelection();
    const html='<figure><img src="'+escapeRichText(item.url)+'" alt="'+escapeRichText(item.title)+'" title="'+escapeRichText(item.title)+'"></figure><p><br></p>';
    document.execCommand('insertHTML',false,html);saveRichSelection();syncRichEditor();
-   $('inlineMediaPicker').close();message('appMsg','تم إدراج الصورة من المكتبة داخل المقال. احفظ المقال لتثبيت التعديل.');
+   message('appMsg','تم إدراج الصورة من المكتبة داخل المقال. احفظ المقال لتثبيت التعديل.');
   });
   card.append(img,title,related,use);host.append(card);
  });
