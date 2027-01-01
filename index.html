@@ -996,7 +996,7 @@ document.getElementById('share-message').textContent = '';
       document.getElementById('modal-body').innerHTML = `
         <p class="font-bold text-brand-greenDark">${article.summary}</p>
         <div class="whitespace-pre-line leading-8">${article.content}</div>
-        ${article.video_url ? `<div class="mt-6"><video id="article-video-player" class="w-full rounded-xl bg-black" controls playsinline webkit-playsinline preload="auto" muted="false" disablepictureinpicture="false" style="max-height:70vh;object-fit:contain"><source src="${article.video_url}" type="${/\\.webm($|[?#])/i.test(article.video_url) ? 'video/webm' : /\\.mov($|[?#])/i.test(article.video_url) ? 'video/quicktime' : 'video/mp4'}">عذرًا، لا يدعم متصفحك تشغيل هذا الفيديو.</video><p class="text-sm mt-2 text-gray-500">إذا لم يعمل الصوت، افتح الفيديو بملء الشاشة وتأكد من رفع مستوى صوت الوسائط في الهاتف.</p></div>` : ''}
+        ${article.video_url ? `<div class="mt-6"><video id="article-video-player" class="w-full rounded-xl bg-black" controls playsinline webkit-playsinline preload="metadata" disablepictureinpicture="false" style="max-height:70vh;object-fit:contain"><source src="${article.video_url}" type="${/\\.webm($|[?#])/i.test(article.video_url) ? 'video/webm' : /\\.mov($|[?#])/i.test(article.video_url) ? 'video/quicktime' : 'video/mp4'}">عذرًا، لا يدعم متصفحك تشغيل هذا الفيديو.</video><p class="text-sm mt-2 text-gray-500">إذا لم يعمل الصوت، افتح الفيديو بملء الشاشة وتأكد من رفع مستوى صوت الوسائط في الهاتف.</p></div>` : ''}
       `;
       const articleVideo = document.getElementById('article-video-player');
       if (articleVideo) {
