@@ -175,6 +175,12 @@ button.danger{background:#a52d2d}
   <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
   <p class="muted">الصور المدعومة JPG وPNG وWebP، بحد أقصى 5 ميجابايت.</p>
 
+  <label>فيديو المقال من الهاتف</label>
+  <input id="video" type="file" accept="video/mp4,video/webm,video/quicktime">
+  <input id="videoUrl" type="hidden">
+  <p class="muted">يمكن رفع فيديو MP4 أو WebM أو MOV بحد أقصى 50 ميجابايت.</p>
+  <div id="currentVideo" class="muted"></div>
+
   <div class="grid">
    <div>
     <label>حالة المقال</label>
@@ -486,6 +492,28 @@ async function saveArticle(){
    if(!image_url) throw new Error('تم رفع الصورة لكن تعذر إنشاء رابط عرضها.');
   }
 
+  const videoFile = $('video').files[0];
+  let video_url = $('videoUrl').value.trim() || null;
+  if(videoFile){
+   const allowedVideoTypes = ['video/mp4','video/webm','video/quicktime'];
+   if(!allowedVideoTypes.includes(videoFile.type)){
+    message('appMsg','صيغة الفيديو غير مدعومة. استخدم MP4 أو WebM أو MOV.');
+    return;
+   }
+   if(videoFile.size > 50*1024*1024){
+    message('appMsg','حجم الفيديو أكبر من 50 ميجابايت. اختر فيديو أصغر.');
+    return;
+   }
+   const extension = ({'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'})[videoFile.type];
+   const videoPath = user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.'+extension;
+   const {data:uploadedVideo,error:videoUploadError} = await db.storage
+    .from('article-videos')
+    .upload(videoPath,videoFile,{upsert:false,contentType:videoFile.type,cacheControl:'3600'});
+   if(videoUploadError) throw new Error('فشل رفع الفيديو: '+videoUploadError.message);
+   video_url = db.storage.from('article-videos').getPublicUrl(uploadedVideo.path)?.data?.publicUrl;
+   if(!video_url) throw new Error('تم رفع الفيديو لكن تعذر إنشاء رابط تشغيله.');
+  }
+
   const id = $('articleId').value;
   const requestedSlug = $('slug').value.trim() || title;
   const slug = await makeUniqueSlug(requestedSlug,id);
@@ -502,6 +530,7 @@ async function saveArticle(){
    published_at:$('status').value==='published' ? new Date().toISOString() : null
   };
   if(image_url) payload.image_url = image_url;
+  if(video_url) payload.video_url = video_url;
 
   const result = id
    ? await db.from('articles').update(payload).eq('id',Number(id))
