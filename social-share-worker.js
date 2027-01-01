@@ -27,6 +27,18 @@ function absoluteUrl(value, base) {
   }
 }
 
+function imageMime(value) {
+  try {
+    const path = new URL(value).pathname.toLowerCase();
+    if (path.endsWith(".png")) return "image/png";
+    if (path.endsWith(".webp")) return "image/webp";
+    if (path.endsWith(".gif")) return "image/gif";
+    return "image/jpeg";
+  } catch {
+    return "image/jpeg";
+  }
+}
+
 function page({ title, description, image, articleUrl, missing = false }) {
   const safeTitle = esc(title);
   const safeDescription = esc(description);
@@ -50,7 +62,7 @@ function page({ title, description, image, articleUrl, missing = false }) {
 <meta property="og:url" content="${safeUrl}">
 <meta property="og:image" content="${safeImage}">
 <meta property="og:image:secure_url" content="${safeImage}">
-<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:type" content="${imageMime(image)}">
 <meta property="og:image:alt" content="${safeTitle}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${safeTitle}">
