@@ -679,11 +679,12 @@ async function scanUnusedMedia(){
    if((root||[]).length>=1000)throw new Error('تجاوز عدد عناصر '+bucket.name+' حد الفحص الآمن. لم يتم حذف أي ملف.');
    for(const entry of (root||[])){
     const paths=[];
-    if(entry.id){paths.push(entry.name);continue;}
+    if(entry.id){paths.push(entry.name);}else{
     const {data:files,error:listError}=await storage.list(entry.name,{limit:1000,offset:0});
     if(listError)throw new Error('تعذر فحص مجلد الوسائط: '+listError.message);
     if((files||[]).length>=1000)throw new Error('يحتوي مجلد على أكثر من 1000 ملف؛ أوقفنا الفحص منعًا لنتيجة ناقصة.');
     (files||[]).forEach(file=>{if(file.id)paths.push(entry.name+'/'+file.name);});
+    }
     for(const path of paths){
      const url=storage.getPublicUrl(path)?.data?.publicUrl||'';
      let decoded=url;try{decoded=decodeURIComponent(url);}catch(e){}
@@ -701,11 +702,13 @@ async function scanUnusedMedia(){
    const details=document.createElement('div');const name=document.createElement('strong');name.textContent=item.type+' — '+item.path.split('/').pop();const meta=document.createElement('small');meta.textContent=item.bucket+' / '+item.path;details.append(name,meta);
    const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='حذف هذا الملف';
    del.addEventListener('click',async()=>{
-    const answer=confirm('تأكيد حذف هذا الملف نهائيًا؟\\n'+item.path+'\\nسيتم إعادة فحص ارتباطه بالمقالات قبل الحذف.');
+    const answer=confirm('تأكيد حذف هذا الملف نهائيًا؟\n'+item.path+'\nسيتم إعادة فحص ارتباطه بالمقالات قبل الحذف.');
     if(!answer)return;
     del.disabled=true;del.textContent='جارٍ التحقق...';
     try{
-     const stillUsed=(newsroomArticles||[]).some(a=>[a.image_url,a.video_url,a.content].filter(Boolean).some(value=>String(value).toLowerCase().includes(item.url.toLowerCase())||String(value).toLowerCase().includes(item.path.toLowerCase())));
+     const {data:latestArticles,error:latestError}=await db.from('articles').select('image_url,video_url,content');
+     if(latestError)throw new Error('تعذر إعادة التحقق من المقالات؛ لم نحذف الملف: '+latestError.message);
+     const stillUsed=(latestArticles||[]).some(a=>[a.image_url,a.video_url,a.content].filter(Boolean).some(value=>String(value).toLowerCase().includes(item.url.toLowerCase())||String(value).toLowerCase().includes(item.path.toLowerCase())));
      if(stillUsed)throw new Error('الملف مرتبط بمقال؛ ألغينا الحذف لحمايته.');
      const {data:removed,error:removeError}=await db.storage.from(item.bucket).remove([item.path]);
      if(removeError)throw removeError;
