@@ -1062,8 +1062,10 @@ async function saveArticle(){
    updated_at:new Date().toISOString(),
    published_at:$('status').value==='published' ? new Date().toISOString() : null
   };
-  if(image_url) payload.image_url = image_url;
-  if(video_url) payload.video_url = video_url;
+  // احفظ الروابط دائمًا، بما فيها null عند إلغاء ربط وسيط من المقال.
+  // لا نحذف الملفات من التخزين؛ فقد تكون مستخدمة في مقالات أخرى.
+  payload.image_url = image_url;
+  payload.video_url = video_url;
 
   const result = id
    ? await db.from('articles').update(payload).eq('id',Number(id))
