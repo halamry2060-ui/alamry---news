@@ -547,6 +547,13 @@ body{background:#f2f5f1}
      <h3>إدارة مهام غرفة الأخبار</h3>
      <p class="muted">أنشئ مهمة تحريرية، اربطها بمقال، وحدد المسؤول والموعد النهائي.</p>
      <div id="editorialTaskAlerts" role="status" aria-live="polite" style="margin:12px 0"></div>
+     <div class="panel" style="margin:12px 0;padding:14px">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+       <h3 style="margin:0">صندوق إشعارات المحرر</h3>
+       <button id="refreshEditorialNotifications" type="button" class="secondary">تحديث الإشعارات</button>
+      </div>
+      <div id="editorialNotificationsList" aria-live="polite" class="muted" style="margin-top:10px">جارٍ تحميل الإشعارات...</div>
+     </div>
      <div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">
       <div class="stat-card"><div class="stat-label">كل المهام</div><div class="stat-value" id="taskCountAll">—</div></div>
       <div class="stat-card"><div class="stat-label">قيد التنفيذ</div><div class="stat-value" id="taskCountPending">—</div></div>
@@ -712,6 +719,7 @@ async function showDashboard(user){
  await loadCategories();
  await loadArticles();
  await loadEditorialTasks();
+ await loadEditorialNotifications();
 }
 
 
@@ -1277,6 +1285,27 @@ let editingEditorialTaskId=null;
 function resetEditorialTaskForm(){editingEditorialTaskId=null;$('editorialTaskForm').reset();$('editorialTaskFormHeading').textContent='إضافة مهمة جديدة';$('saveEditorialTask').textContent='حفظ المهمة';$('cancelEditEditorialTask').hidden=true;}
 $('cancelEditEditorialTask').addEventListener('click',resetEditorialTaskForm);
 const taskStatusLabels={pending:'قيد التنفيذ',done:'مكتملة'};
+async function loadEditorialNotifications(){
+ const host=$('editorialNotificationsList');if(!host)return;
+ host.textContent='جارٍ تحميل الإشعارات...';
+ const {data:{user},error:authError}=await db.auth.getUser();
+ if(authError||!user?.email){host.textContent='تعذر تحديد حساب المحرر الحالي.';return;}
+ const {data,error}=await db.from('alamry_editorial_notifications').select('id,title,body,created_at,read_at,notification_type').eq('recipient_email',user.email.toLowerCase()).order('created_at',{ascending:false}).limit(40);
+ if(error){host.textContent='فعّل صندوق الإشعارات بتشغيل ملف supabase-editorial-notifications.sql. التفاصيل: '+error.message;return;}
+ host.innerHTML='';
+ if(!data?.length){host.textContent='لا توجد إشعارات حتى الآن.';return;}
+ data.forEach(item=>{
+  const card=document.createElement('article');card.style.cssText='padding:11px 12px;margin:8px 0;border:1px solid #e3ebe1;border-radius:10px;background:'+(item.read_at?'#fff':'#f0f7ef');
+  const title=document.createElement('strong');title.textContent=item.title;title.style.cssText='display:block;color:#17451e;font-size:13px';
+  const body=document.createElement('div');body.textContent=item.body||'';body.style.cssText='font-size:12px;color:#59675a;margin-top:5px;line-height:1.8';
+  const meta=document.createElement('div');meta.textContent=item.created_at?new Date(item.created_at).toLocaleString('ar-EG')+(item.read_at?' • مقروء':' • جديد'):'';
+  meta.style.cssText='font-size:11px;color:#788378;margin-top:5px';
+  card.append(title,body,meta);
+  if(!item.read_at){const mark=document.createElement('button');mark.type='button';mark.className='secondary';mark.textContent='تحديد كمقروء';mark.style.marginTop='8px';mark.onclick=async()=>{mark.disabled=true;const {error:updateError}=await db.from('alamry_editorial_notifications').update({read_at:new Date().toISOString()}).eq('id',item.id);if(updateError){message('taskMessage','تعذر تحديث الإشعار: '+updateError.message);mark.disabled=false;return;}await loadEditorialNotifications();};card.append(mark);}
+  host.append(card);
+ });
+}
+$('refreshEditorialNotifications').addEventListener('click',loadEditorialNotifications);
 async function loadEditorialTasks(){
  const host=$('editorialTasksList');if(!host)return;
  host.textContent='جارٍ تحميل المهام...';
@@ -1336,7 +1365,7 @@ $('editorialTaskForm').addEventListener('submit',async event=>{
   : await db.from('alamry_editorial_tasks').insert({...payload,task_status:'pending',created_by:user.id});
  button.disabled=false;button.textContent=editing?'حفظ التعديلات':'حفظ المهمة';
  if(result.error){message('taskMessage','تعذر حفظ المهمة: '+result.error.message);return;}
- resetEditorialTaskForm();message('taskMessage',editing?'تم تحديث المهمة بنجاح.':'تم حفظ المهمة بنجاح.');await loadEditorialTasks();
+ resetEditorialTaskForm();message('taskMessage',editing?'تم تحديث المهمة بنجاح.':'تم حفظ المهمة بنجاح.');await loadEditorialTasks();await loadEditorialNotifications();
 });
 $('refreshEditorialTasks').addEventListener('click',loadEditorialTasks);
 $('taskFilter').addEventListener('change',loadEditorialTasks);
