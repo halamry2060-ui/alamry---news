@@ -307,21 +307,23 @@ body{background:#f2f5f1}
    <button class="secondary" id="clearBtn">مقال جديد</button>
   </div>
  </div>
+   </section>
 
  <!-- قائمة المقالات -->
- <div class="panel dashboard-view" id="articleListPanel">
+ <section class="dashboard-view" id="articleListPanel">
+ <div class="panel">
   <h2>إدارة الأخبار والمقالات</h2>
   <button class="secondary" id="refreshBtn">تحديث القائمة</button>
   <div id="articlesList">جارٍ تحميل المقالات...</div>
  </div>
-   </section>
+ </section>
    <section id="mediaLibraryPanel" class="dashboard-view">
     <div class="overview-box"><h3>مكتبة الصور والفيديو</h3><p class="muted">الوسائط المستخدمة في المواد المنشورة والمسودات. لإضافة وسائط جديدة استخدم محرر المقال.</p><div id="mediaLibraryGrid" class="media-grid">جارٍ تحميل الوسائط...</div></div>
    </section>
    <section id="categoriesPanel" class="dashboard-view">
-    <div class="panel"><h2>إدارة الأقسام والتصنيفات</h2><p class="muted">إضافة التصنيفات متاحة من النموذج أدناه، وتظهر مباشرة في محرر المقال.</p>
-     <label>إضافة تصنيف جديد</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="newCategory" placeholder="اسم القسم أو التصنيف" style="flex:1;min-width:180px"><button type="button" id="addCategory">إضافة التصنيف</button></div>
+    <div class="panel"><h2>إدارة الأقسام والتصنيفات</h2><p class="muted">تتم إضافة التصنيفات وتحديثها من محرر المقال، وتظهر تلقائيًا في قائمة التصنيف عند كتابة أي مادة جديدة.</p>
      <div id="categorySummary" class="status">جارٍ تحميل التصنيفات...</div>
+     <div class="actions"><button type="button" class="secondary" data-go="articleEditorPanel">فتح محرر المقالات لإضافة تصنيف</button></div>
     </div>
    </section>
    <section id="reportsPanel" class="dashboard-view">
