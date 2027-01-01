@@ -9,8 +9,7 @@ set editorial_stage = case
   when status = 'published' then 'published'
   else 'draft'
 end
-where editorial_stage is null
-   or editorial_stage not in ('draft','review','ready','published');
+;
 
 do $$
 begin
