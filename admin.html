@@ -546,10 +546,11 @@ body{background:#f2f5f1}
     <div class="overview-box">
      <h3>إدارة مهام غرفة الأخبار</h3>
      <p class="muted">أنشئ مهمة تحريرية، اربطها بمقال، وحدد المسؤول والموعد النهائي.</p>
-     <div class="stat-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+     <div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">
       <div class="stat-card"><div class="stat-label">كل المهام</div><div class="stat-value" id="taskCountAll">—</div></div>
       <div class="stat-card"><div class="stat-label">قيد التنفيذ</div><div class="stat-value" id="taskCountPending">—</div></div>
       <div class="stat-card"><div class="stat-label">مكتملة</div><div class="stat-value" id="taskCountDone">—</div></div>
+      <div class="stat-card"><div class="stat-label">متأخرة</div><div class="stat-value" id="taskCountOverdue">—</div></div>
      </div>
      <form id="editorialTaskForm" class="panel" style="margin:14px 0;padding:16px">
       <h3>إضافة مهمة جديدة</h3>
@@ -559,7 +560,7 @@ body{background:#f2f5f1}
       <div class="actions"><button id="saveEditorialTask" type="submit">حفظ المهمة</button><button id="refreshEditorialTasks" class="secondary" type="button">تحديث المهام</button></div>
       <div id="taskMessage" class="status" aria-live="polite"></div>
      </form>
-     <h3>قائمة المهام</h3><div id="editorialTasksList" class="muted">جارٍ تحميل المهام...</div>
+     <h3>قائمة المهام</h3><div class="grid" style="margin:10px 0"><div><label for="taskFilter">تصفية المهام</label><select id="taskFilter"><option value="all">كل المهام</option><option value="pending">قيد التنفيذ</option><option value="done">مكتملة</option><option value="overdue">المهام المتأخرة</option></select></div><div><label for="taskSearch">بحث في المهام</label><input id="taskSearch" type="search" placeholder="ابحث بعنوان المهمة أو المقال أو المسؤول"></div></div><div id="editorialTasksList" class="muted">جارٍ تحميل المهام...</div>
     </div>
    </section>
    <section id="reportsPanel" class="dashboard-view">
@@ -1276,17 +1277,24 @@ async function loadEditorialTasks(){
  const host=$('editorialTasksList');if(!host)return;
  host.textContent='جارٍ تحميل المهام...';
  const {data,error}=await db.from('alamry_editorial_tasks').select('*').order('created_at',{ascending:false}).limit(200);
- if(error){editorialTasksAvailable=false;host.textContent='تعذر تحميل المهام. نفّذ ملف supabase-editorial-tasks.sql. التفاصيل: '+error.message;$('taskCountAll').textContent='—';$('taskCountPending').textContent='—';$('taskCountDone').textContent='—';return;}
+ if(error){editorialTasksAvailable=false;host.textContent='تعذر تحميل المهام. تحقق من إعداد قاعدة البيانات. التفاصيل: '+error.message;$('taskCountAll').textContent='—';$('taskCountPending').textContent='—';$('taskCountDone').textContent='—';$('taskCountOverdue').textContent='—';return;}
  editorialTasksAvailable=true;const tasks=data||[];
- $('taskCountAll').textContent=tasks.length;$('taskCountPending').textContent=tasks.filter(t=>t.task_status!=='done').length;$('taskCountDone').textContent=tasks.filter(t=>t.task_status==='done').length;
+ const today=new Date();today.setHours(0,0,0,0);
+ const isOverdue=t=>t.task_status!=='done'&&t.due_date&&new Date(t.due_date+'T00:00:00')<today;
+ $('taskCountAll').textContent=tasks.length;
+ $('taskCountPending').textContent=tasks.filter(t=>t.task_status!=='done').length;
+ $('taskCountDone').textContent=tasks.filter(t=>t.task_status==='done').length;
+ $('taskCountOverdue').textContent=tasks.filter(isOverdue).length;
  const select=$('taskArticle'),previous=select.value;select.innerHTML='<option value="">بدون مقال محدد</option>';
  (newsroomArticles||[]).forEach(a=>{const o=document.createElement('option');o.value=String(a.id);o.textContent=a.title||('مقال '+a.id);select.append(o);});select.value=previous;
- host.innerHTML='';if(!tasks.length){host.textContent='لا توجد مهام مسجلة حتى الآن.';return;}
- tasks.forEach(task=>{
+ const filter=$('taskFilter').value,term=$('taskSearch').value.trim().toLocaleLowerCase('ar');
+ const visible=tasks.filter(t=>{const linked=(newsroomArticles||[]).find(a=>String(a.id)===String(t.article_id));const matchStatus=filter==='all'||(filter==='overdue'?isOverdue(t):t.task_status===filter);const hay=[t.title,t.assignee_email,t.details,linked?.title].filter(Boolean).join(' ').toLocaleLowerCase('ar');return matchStatus&&(!term||hay.includes(term));});
+ host.innerHTML='';if(!visible.length){host.textContent=tasks.length?'لا توجد مهام تطابق عوامل التصفية.':'لا توجد مهام مسجلة حتى الآن.';return;}
+ visible.forEach(task=>{
   const card=document.createElement('article');card.style.cssText='padding:13px;margin:9px 0;border:1px solid #e3ebe1;border-radius:11px;background:#fff';
   const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center';
   const title=document.createElement('strong');title.textContent=task.title;title.style.cssText='font-size:14px;color:#173f1d';
-  const state=document.createElement('span');state.textContent=taskStatusLabels[task.task_status]||task.task_status;state.style.cssText='font-size:11px;font-weight:800;padding:5px 9px;border-radius:20px;background:'+(task.task_status==='done'?'#e8f3e8':'#fff4df')+';color:'+(task.task_status==='done'?'#175a22':'#795315');top.append(title,state);card.append(top);
+  const late=isOverdue(task);const state=document.createElement('span');state.textContent=late?'متأخرة':(taskStatusLabels[task.task_status]||task.task_status);state.style.cssText='font-size:11px;font-weight:800;padding:5px 9px;border-radius:20px;background:'+(task.task_status==='done'?'#e8f3e8':late?'#fde8e7':'#fff4df')+';color:'+(task.task_status==='done'?'#175a22':late?'#a12620':'#795315');top.append(title,state);card.append(top);
   const linked=(newsroomArticles||[]).find(a=>String(a.id)===String(task.article_id));
   const meta=document.createElement('div');meta.style.cssText='font-size:12px;color:#687568;line-height:1.9;margin-top:7px';meta.textContent=[linked?'المقال: '+linked.title:'',task.assignee_email?'المسؤول: '+task.assignee_email:'',task.due_date?'الموعد النهائي: '+task.due_date:'',task.details||''].filter(Boolean).join(' • ')||'لا توجد تفاصيل إضافية';card.append(meta);
   const actions=document.createElement('div');actions.className='actions';
@@ -1306,6 +1314,8 @@ $('editorialTaskForm').addEventListener('submit',async event=>{
  if(error){message('taskMessage','تعذر حفظ المهمة: '+error.message);return;}$('editorialTaskForm').reset();message('taskMessage','تم حفظ المهمة بنجاح.');await loadEditorialTasks();
 });
 $('refreshEditorialTasks').addEventListener('click',loadEditorialTasks);
+$('taskFilter').addEventListener('change',loadEditorialTasks);
+$('taskSearch').addEventListener('input',loadEditorialTasks);
 
 async function loadArticles(){
  const box=$('articlesList');box.textContent='جارٍ تحميل المقالات...';
