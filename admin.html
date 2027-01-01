@@ -147,7 +147,7 @@ body{background:#f2f5f1}
 .selected-image-preview button{margin-right:auto}
 .media-card .use-media-image{display:block;width:100%;margin-top:8px;background:#1b5e20;color:#fff;border:0;border-radius:7px;padding:8px;font-size:12px;font-weight:700}
 
-.unused-media-panel{margin-top:24px;padding:16px;border:1px solid #e3eadf;border-radius:12px;background:#f8fbf7}.unused-media-panel h4{margin:0 0 6px;color:#17451b;font-size:16px}.unused-media-panel>div:first-child p{margin:0 0 12px}.unused-media-results{margin-top:12px;display:grid;gap:8px}.unused-media-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;background:#fff;border:1px solid #e5ebe2;border-radius:9px}.unused-media-item small{display:block;color:#758174;overflow-wrap:anywhere}.unused-media-item .danger{flex-shrink:0}@media(max-width:650px){.unused-media-item{align-items:flex-start;flex-direction:column}.unused-media-item .danger{width:100%}}\n.media-library-tools{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;gap:9px;align-items:center;margin:14px 0}
+.unused-media-panel{margin-top:24px;padding:16px;border:1px solid #e3eadf;border-radius:12px;background:#f8fbf7}.unused-media-panel h4{margin:0 0 6px;color:#17451b;font-size:16px}.unused-media-panel>div:first-child p{margin:0 0 12px}.unused-media-sort{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}.unused-media-sort label{font-weight:700;color:#40533f}.unused-media-sort select{min-width:170px;padding:8px;border:1px solid #dbe5d8;border-radius:8px;background:#fff}.unused-media-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;color:#667565;font-size:12px}.unused-media-meta span{background:#f1f5ef;border-radius:6px;padding:3px 7px}\n.unused-media-results{margin-top:12px;display:grid;gap:8px}.unused-media-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;background:#fff;border:1px solid #e5ebe2;border-radius:9px}.unused-media-item small{display:block;color:#758174;overflow-wrap:anywhere}.unused-media-item .danger{flex-shrink:0}@media(max-width:650px){.unused-media-item{align-items:flex-start;flex-direction:column}.unused-media-item .danger{width:100%}}\n.media-library-tools{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;gap:9px;align-items:center;margin:14px 0}
 .media-library-tools input,.media-library-tools select{width:100%;min-width:0}
 .media-library-tools #mediaLibraryCount{font-size:12px;white-space:nowrap}
 .media-card{min-width:0}
@@ -436,7 +436,7 @@ body{background:#f2f5f1}
  </div>
  </section>
    <section id="mediaLibraryPanel" class="dashboard-view">
-    <div class="overview-box"><h3>مكتبة الصور والفيديو</h3><p class="muted">استعرض الوسائط المرتبطة بالمقالات، وابحث بعنوان المادة أو صفِّ النتائج حسب النوع. لإضافة وسائط جديدة استخدم محرر المقال.</p><div class="media-library-tools"><input id="mediaSearch" type="search" placeholder="ابحث بعنوان المقال..." aria-label="البحث في مكتبة الوسائط"><select id="mediaTypeFilter" aria-label="تصفية نوع الوسائط"><option value="all">كل الوسائط</option><option value="صورة">الصور فقط</option><option value="فيديو">الفيديوهات فقط</option></select><span id="mediaLibraryCount" class="muted" aria-live="polite">جارٍ تحميل الوسائط...</span></div><div id="mediaLibraryGrid" class="media-grid">جارٍ تحميل الوسائط...</div><div class="unused-media-panel"><div><h4>تنظيف مساحة التخزين</h4><p class="muted">افحص الملفات الموجودة في التخزين لاكتشاف الملفات التي لا ترتبط بأي مقال أو صورة داخل محتواه. لا يُحذف أي ملف إلا بعد تأكيدك.</p></div><button type="button" class="secondary" id="scanUnusedMediaBtn">فحص الوسائط غير المستخدمة</button><div id="unusedMediaResults" class="unused-media-results" aria-live="polite"></div></div></div>
+    <div class="overview-box"><h3>مكتبة الصور والفيديو</h3><p class="muted">استعرض الوسائط المرتبطة بالمقالات، وابحث بعنوان المادة أو صفِّ النتائج حسب النوع. لإضافة وسائط جديدة استخدم محرر المقال.</p><div class="media-library-tools"><input id="mediaSearch" type="search" placeholder="ابحث بعنوان المقال..." aria-label="البحث في مكتبة الوسائط"><select id="mediaTypeFilter" aria-label="تصفية نوع الوسائط"><option value="all">كل الوسائط</option><option value="صورة">الصور فقط</option><option value="فيديو">الفيديوهات فقط</option></select><span id="mediaLibraryCount" class="muted" aria-live="polite">جارٍ تحميل الوسائط...</span></div><div id="mediaLibraryGrid" class="media-grid">جارٍ تحميل الوسائط...</div><div class="unused-media-panel"><div><h4>تنظيف مساحة التخزين</h4><p class="muted">افحص الملفات الموجودة في التخزين لاكتشاف الملفات التي لا ترتبط بأي مقال أو صورة داخل محتواه. لا يُحذف أي ملف إلا بعد تأكيدك.</p></div><button type="button" class="secondary" id="scanUnusedMediaBtn">فحص الوسائط غير المستخدمة</button><div class="unused-media-sort"><label for="unusedMediaSort">ترتيب الملفات:</label><select id="unusedMediaSort"><option value="newest">الأحدث رفعًا</option><option value="oldest">الأقدم رفعًا</option><option value="largest">الأكبر حجمًا</option><option value="smallest">الأصغر حجمًا</option></select></div><div id="unusedMediaResults" class="unused-media-results" aria-live="polite"></div></div></div>
    </section>
    <section id="editorialCalendarPanel" class="dashboard-view">
     <div class="overview-box">
@@ -678,56 +678,78 @@ async function scanUnusedMedia(){
    if(rootError)throw new Error('تعذر فحص '+bucket.name+': '+rootError.message);
    if((root||[]).length>=1000)throw new Error('تجاوز عدد عناصر '+bucket.name+' حد الفحص الآمن. لم يتم حذف أي ملف.');
    for(const entry of (root||[])){
-    const paths=[];
-    if(entry.id){paths.push(entry.name);}else{
-    const {data:files,error:listError}=await storage.list(entry.name,{limit:1000,offset:0});
-    if(listError)throw new Error('تعذر فحص مجلد الوسائط: '+listError.message);
-    if((files||[]).length>=1000)throw new Error('يحتوي مجلد على أكثر من 1000 ملف؛ أوقفنا الفحص منعًا لنتيجة ناقصة.');
-    (files||[]).forEach(file=>{if(file.id)paths.push(entry.name+'/'+file.name);});
+    let files=[];
+    if(entry.id){files=[{...entry,path:entry.name}];}
+    else{
+     const {data:children,error:listError}=await storage.list(entry.name,{limit:1000,offset:0});
+     if(listError)throw new Error('تعذر فحص مجلد الوسائط: '+listError.message);
+     if((children||[]).length>=1000)throw new Error('يحتوي مجلد على أكثر من 1000 ملف؛ أوقفنا الفحص منعًا لنتيجة ناقصة.');
+     files=(children||[]).filter(file=>file.id).map(file=>({...file,path:entry.name+'/'+file.name}));
     }
-    for(const path of paths){
-     const url=storage.getPublicUrl(path)?.data?.publicUrl||'';
+    for(const file of files){
+     const path=file.path,url=storage.getPublicUrl(path)?.data?.publicUrl||'';
      let decoded=url;try{decoded=decodeURIComponent(url);}catch(e){}
-     const safePath=path.toLowerCase();
-     const referenced=!!url&&(articleText.includes(url.toLowerCase())||articleText.includes(decoded.toLowerCase())||articleText.includes(safePath));
-     if(!referenced)unused.push({bucket:bucket.name,path,url,type:bucket.type});
+     const referenced=!!url&&(articleText.includes(url.toLowerCase())||articleText.includes(decoded.toLowerCase())||articleText.includes(path.toLowerCase()));
+     if(!referenced)unused.push({bucket:bucket.name,path,url,type:bucket.type,createdAt:file.created_at||file.updated_at||null,size:Number(file.metadata?.size)||0,mime:file.metadata?.mimetype||file.metadata?.contentType||''});
     }
    }
   }
   out.innerHTML='';
   if(!unused.length){out.textContent='لم نعثر على ملفات غير مستخدمة. جميع الملفات التي أمكن فحصها مرتبطة بمقالات، أو لا توجد ملفات زائدة.';return;}
-  const heading=document.createElement('p');heading.textContent='عُثر على '+unused.length+' ملفًا لا يظهر ارتباطه بالمقالات. راجع كل ملف قبل الحذف.';out.append(heading);
-  unused.forEach(item=>{
-   const row=document.createElement('div');row.className='unused-media-item';
-   const details=document.createElement('div');details.style.minWidth='0';
-   const name=document.createElement('strong');name.textContent=item.type+' — '+item.path.split('/').pop();
-   const meta=document.createElement('small');meta.textContent=item.bucket+' / '+item.path;
-   const previewLink=document.createElement('a');previewLink.href=item.url;previewLink.target='_blank';previewLink.rel='noopener noreferrer';previewLink.textContent='فتح الملف للمعاينة';previewLink.style.cssText='display:inline-block;margin-top:6px;color:#17551e;font-weight:700';
-   if(item.url&&item.type==='صورة'){
-    const preview=document.createElement('img');preview.src=item.url;preview.alt='معاينة '+name.textContent;preview.loading='lazy';preview.style.cssText='display:block;width:116px;height:76px;object-fit:cover;border-radius:7px;margin:7px 0';preview.onerror=()=>{preview.style.display='none';};details.append(preview);
-   }else if(item.url&&item.type==='فيديو'){
-    const preview=document.createElement('video');preview.src=item.url;preview.controls=true;preview.preload='metadata';preview.playsInline=true;preview.style.cssText='display:block;width:180px;max-width:100%;max-height:110px;margin:7px 0;background:#172018;border-radius:7px';details.append(preview);
-   }
-   details.append(name,meta,previewLink);
-   const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='حذف هذا الملف';
-   del.addEventListener('click',async()=>{
-    const answer=confirm('تأكيد حذف هذا الملف نهائيًا؟\n'+item.path+'\nسيتم إعادة فحص ارتباطه بالمقالات قبل الحذف.');
-    if(!answer)return;
-    del.disabled=true;del.textContent='جارٍ التحقق...';
-    try{
-     const {data:latestArticles,error:latestError}=await db.from('articles').select('image_url,video_url,content');
-     if(latestError)throw new Error('تعذر إعادة التحقق من المقالات؛ لم نحذف الملف: '+latestError.message);
-     const stillUsed=(latestArticles||[]).some(a=>[a.image_url,a.video_url,a.content].filter(Boolean).some(value=>String(value).toLowerCase().includes(item.url.toLowerCase())||String(value).toLowerCase().includes(item.path.toLowerCase())));
-     if(stillUsed)throw new Error('الملف مرتبط بمقال؛ ألغينا الحذف لحمايته.');
-     const {data:removed,error:removeError}=await db.storage.from(item.bucket).remove([item.path]);
-     if(removeError)throw removeError;
-     if(!removed||!removed.length)throw new Error('لم يؤكد التخزين حذف الملف.');
-     row.remove();message('appMsg','تم حذف الملف غير المستخدم بأمان.');
-     if(!out.querySelector('.unused-media-item'))out.textContent='اكتمل التنظيف؛ لا توجد ملفات أخرى في القائمة.';
-    }catch(err){del.disabled=false;del.textContent='إعادة المحاولة';message('appMsg','تعذر حذف الملف: '+(err.message||'خطأ غير معروف'));}
+  const formatSize=bytes=>{if(!bytes)return 'غير متاح';const units=['بايت','ك.ب','م.ب','ج.ب'];let value=bytes,index=0;while(value>=1024&&index<units.length-1){value/=1024;index++;}return (index?value.toFixed(1):value.toFixed(0))+' '+units[index];};
+  const formatDate=value=>{if(!value)return 'تاريخ الرفع غير متاح';const date=new Date(value);return Number.isNaN(date.getTime())?'تاريخ الرفع غير متاح':date.toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'});};
+  const sortItems=()=>{
+   const mode=$('unusedMediaSort')?.value||'newest';
+   unused.sort((a,b)=>{
+    if(mode==='largest')return b.size-a.size;
+    if(mode==='smallest')return a.size-b.size;
+    const ad=Date.parse(a.createdAt||'')||0,bd=Date.parse(b.createdAt||'')||0;
+    return mode==='oldest'?ad-bd:bd-ad;
    });
-   row.append(details,del);out.append(row);
-  });
+  };
+  const renderItems=()=>{
+   out.innerHTML='';
+   const heading=document.createElement('p');heading.textContent='عُثر على '+unused.length+' ملفًا لا يظهر ارتباطه بالمقالات. راجع المعاينة والبيانات قبل الحذف.';out.append(heading);
+   unused.forEach(item=>{
+    const row=document.createElement('div');row.className='unused-media-item';
+    const details=document.createElement('div');details.style.minWidth='0';
+    const name=document.createElement('strong');name.textContent=item.type+' — '+item.path.split('/').pop();
+    const meta=document.createElement('small');meta.textContent=item.bucket+' / '+item.path;
+    const facts=document.createElement('div');facts.className='unused-media-meta';
+    const size=document.createElement('span');size.textContent='الحجم: '+formatSize(item.size);
+    const date=document.createElement('span');date.textContent='تاريخ الرفع: '+formatDate(item.createdAt);
+    const mime=document.createElement('span');mime.textContent=item.mime?'النوع: '+item.mime:'نوع الملف: '+item.type;
+    facts.append(size,date,mime);
+    const previewLink=document.createElement('a');previewLink.href=item.url;previewLink.target='_blank';previewLink.rel='noopener noreferrer';previewLink.textContent='فتح الملف للمعاينة';previewLink.style.cssText='display:inline-block;margin-top:6px;color:#17551e;font-weight:700';
+    if(item.url&&item.type==='صورة'){
+     const preview=document.createElement('img');preview.src=item.url;preview.alt='معاينة '+name.textContent;preview.loading='lazy';preview.style.cssText='display:block;width:116px;height:76px;object-fit:cover;border-radius:7px;margin:7px 0';preview.onerror=()=>{preview.style.display='none';};details.append(preview);
+    }else if(item.url&&item.type==='فيديو'){
+     const preview=document.createElement('video');preview.src=item.url;preview.controls=true;preview.preload='metadata';preview.playsInline=true;preview.style.cssText='display:block;width:180px;max-width:100%;max-height:110px;margin:7px 0;background:#172018;border-radius:7px';details.append(preview);
+    }
+    details.append(name,meta,facts,previewLink);
+    const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='حذف هذا الملف';
+    del.addEventListener('click',async()=>{
+     const answer=confirm('تأكيد حذف هذا الملف نهائيًا؟\\n'+item.path+'\\nسيتم إعادة فحص ارتباطه بالمقالات قبل الحذف.');
+     if(!answer)return;
+     del.disabled=true;del.textContent='جارٍ التحقق...';
+     try{
+      const {data:latestArticles,error:latestError}=await db.from('articles').select('image_url,video_url,content');
+      if(latestError)throw new Error('تعذر إعادة التحقق من المقالات؛ لم نحذف الملف: '+latestError.message);
+      const stillUsed=(latestArticles||[]).some(a=>[a.image_url,a.video_url,a.content].filter(Boolean).some(value=>String(value).toLowerCase().includes(item.url.toLowerCase())||String(value).toLowerCase().includes(item.path.toLowerCase())));
+      if(stillUsed)throw new Error('الملف مرتبط بمقال؛ ألغينا الحذف لحمايته.');
+      const {data:removed,error:removeError}=await db.storage.from(item.bucket).remove([item.path]);
+      if(removeError)throw removeError;
+      if(!removed||!removed.length)throw new Error('لم يؤكد التخزين حذف الملف.');
+      row.remove();const index=unused.indexOf(item);if(index>=0)unused.splice(index,1);
+      message('appMsg','تم حذف الملف غير المستخدم بأمان.');
+      if(!unused.length)out.textContent='اكتمل التنظيف؛ لا توجد ملفات أخرى في القائمة.';
+     }catch(err){del.disabled=false;del.textContent='إعادة المحاولة';message('appMsg','تعذر حذف الملف: '+(err.message||'خطأ غير معروف'));}
+    });
+    row.append(details,del);out.append(row);
+   });
+  };
+  $('unusedMediaSort')?.addEventListener('change',()=>{sortItems();renderItems();});
+  sortItems();renderItems();
  }catch(err){out.textContent='تعذر إكمال الفحص، ولم يتم حذف أي ملف: '+(err.message||'خطأ غير معروف');}
  finally{button.disabled=false;button.textContent='إعادة فحص الوسائط غير المستخدمة';}
 }
