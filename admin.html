@@ -554,11 +554,11 @@ body{background:#f2f5f1}
       <div class="stat-card"><div class="stat-label">متأخرة</div><div class="stat-value" id="taskCountOverdue">—</div></div>
      </div>
      <form id="editorialTaskForm" class="panel" style="margin:14px 0;padding:16px">
-      <h3>إضافة مهمة جديدة</h3>
+      <h3 id="editorialTaskFormHeading">إضافة مهمة جديدة</h3>
       <label for="taskTitle">عنوان المهمة</label><input id="taskTitle" maxlength="180" required placeholder="مثال: مراجعة الخبر قبل النشر">
       <div class="grid"><div><label for="taskArticle">المقال المرتبط (اختياري)</label><select id="taskArticle"><option value="">بدون مقال محدد</option></select></div><div><label for="taskAssignee">البريد الإلكتروني للمسؤول</label><input id="taskAssignee" type="email" placeholder="editor@example.com"></div></div>
       <div class="grid"><div><label for="taskDueDate">الموعد النهائي</label><input id="taskDueDate" type="date"></div><div><label for="taskDetails">تفاصيل المهمة</label><input id="taskDetails" maxlength="500" placeholder="تعليمات مختصرة للمحرر"></div></div>
-      <div class="actions"><button id="saveEditorialTask" type="submit">حفظ المهمة</button><button id="refreshEditorialTasks" class="secondary" type="button">تحديث المهام</button></div>
+      <div class="actions"><button id="saveEditorialTask" type="submit">حفظ المهمة</button><button id="cancelEditEditorialTask" class="secondary" type="button" hidden>إلغاء التعديل</button><button id="refreshEditorialTasks" class="secondary" type="button">تحديث المهام</button></div>
       <div id="taskMessage" class="status" aria-live="polite"></div>
      </form>
      <h3>قائمة المهام</h3><div class="grid" style="margin:10px 0"><div><label for="taskFilter">تصفية المهام</label><select id="taskFilter"><option value="all">كل المهام</option><option value="pending">قيد التنفيذ</option><option value="done">مكتملة</option><option value="overdue">المهام المتأخرة</option></select></div><div><label for="taskSearch">بحث في المهام</label><input id="taskSearch" type="search" placeholder="ابحث بعنوان المهمة أو المقال أو المسؤول"></div></div><div id="editorialTasksList" class="muted">جارٍ تحميل المهام...</div>
@@ -1273,6 +1273,9 @@ async function toggleArticleHistory(articleId,articleTitle,host,button){
 
 // إدارة المهام التحريرية المشتركة
 let editorialTasksAvailable=false;
+let editingEditorialTaskId=null;
+function resetEditorialTaskForm(){editingEditorialTaskId=null;$('editorialTaskForm').reset();$('editorialTaskFormHeading').textContent='إضافة مهمة جديدة';$('saveEditorialTask').textContent='حفظ المهمة';$('cancelEditEditorialTask').hidden=true;}
+$('cancelEditEditorialTask').addEventListener('click',resetEditorialTaskForm);
 const taskStatusLabels={pending:'قيد التنفيذ',done:'مكتملة'};
 async function loadEditorialTasks(){
  const host=$('editorialTasksList');if(!host)return;
@@ -1314,10 +1317,11 @@ async function loadEditorialTasks(){
   const linked=(newsroomArticles||[]).find(a=>String(a.id)===String(task.article_id));
   const meta=document.createElement('div');meta.style.cssText='font-size:12px;color:#687568;line-height:1.9;margin-top:7px';meta.textContent=[linked?'المقال: '+linked.title:'',task.assignee_email?'المسؤول: '+task.assignee_email:'',task.due_date?'الموعد النهائي: '+task.due_date:'',task.details||''].filter(Boolean).join(' • ')||'لا توجد تفاصيل إضافية';card.append(meta);
   const actions=document.createElement('div');actions.className='actions';
+  const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='تعديل';edit.onclick=()=>{editingEditorialTaskId=task.id;$('taskTitle').value=task.title||'';$('taskArticle').value=task.article_id||'';$('taskAssignee').value=task.assignee_email||'';$('taskDueDate').value=task.due_date||'';$('taskDetails').value=task.details||'';$('editorialTaskFormHeading').textContent='تعديل المهمة';$('saveEditorialTask').textContent='حفظ التعديلات';$('cancelEditEditorialTask').hidden=false;$('editorialTaskForm').scrollIntoView({behavior:'smooth',block:'center'});$('taskTitle').focus();};
   const toggle=document.createElement('button');toggle.className=task.task_status==='done'?'secondary':'';toggle.type='button';toggle.textContent=task.task_status==='done'?'إعادة فتح المهمة':'تحديد كمكتملة';
   toggle.onclick=async()=>{toggle.disabled=true;const next=task.task_status==='done'?'pending':'done';const {error:updateError}=await db.from('alamry_editorial_tasks').update({task_status:next}).eq('id',task.id);if(updateError){message('taskMessage','تعذر تحديث المهمة: '+updateError.message);toggle.disabled=false;return;}await loadEditorialTasks();};
   const remove=document.createElement('button');remove.className='danger';remove.type='button';remove.textContent='حذف';remove.onclick=async()=>{if(!confirm('هل تريد حذف هذه المهمة نهائيًا؟'))return;remove.disabled=true;const {error:deleteError}=await db.from('alamry_editorial_tasks').delete().eq('id',task.id);if(deleteError){message('taskMessage','تعذر حذف المهمة: '+deleteError.message);remove.disabled=false;return;}message('taskMessage','تم حذف المهمة.');await loadEditorialTasks();};
-  actions.append(toggle,remove);card.append(actions);host.append(card);
+  actions.append(edit,toggle,remove);card.append(actions);host.append(card);
  });
 }
 $('editorialTaskForm').addEventListener('submit',async event=>{
@@ -1325,9 +1329,14 @@ $('editorialTaskForm').addEventListener('submit',async event=>{
  const title=$('taskTitle').value.trim();if(!title){message('taskMessage','اكتب عنوان المهمة.');return;}
  const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user){message('taskMessage','انتهت جلسة الدخول؛ سجّل الدخول مجددًا.');return;}
  const button=$('saveEditorialTask');button.disabled=true;button.textContent='جارٍ الحفظ...';
- const payload={title,article_id:$('taskArticle').value||null,assignee_email:$('taskAssignee').value.trim()||null,due_date:$('taskDueDate').value||null,details:$('taskDetails').value.trim()||null,task_status:'pending',created_by:user.id};
- const {error}=await db.from('alamry_editorial_tasks').insert(payload);button.disabled=false;button.textContent='حفظ المهمة';
- if(error){message('taskMessage','تعذر حفظ المهمة: '+error.message);return;}$('editorialTaskForm').reset();message('taskMessage','تم حفظ المهمة بنجاح.');await loadEditorialTasks();
+ const payload={title,article_id:$('taskArticle').value||null,assignee_email:$('taskAssignee').value.trim()||null,due_date:$('taskDueDate').value||null,details:$('taskDetails').value.trim()||null};
+ const editing=editingEditorialTaskId!==null;
+ const result=editing
+  ? await db.from('alamry_editorial_tasks').update(payload).eq('id',editingEditorialTaskId)
+  : await db.from('alamry_editorial_tasks').insert({...payload,task_status:'pending',created_by:user.id});
+ button.disabled=false;button.textContent=editing?'حفظ التعديلات':'حفظ المهمة';
+ if(result.error){message('taskMessage','تعذر حفظ المهمة: '+result.error.message);return;}
+ resetEditorialTaskForm();message('taskMessage',editing?'تم تحديث المهمة بنجاح.':'تم حفظ المهمة بنجاح.');await loadEditorialTasks();
 });
 $('refreshEditorialTasks').addEventListener('click',loadEditorialTasks);
 $('taskFilter').addEventListener('change',loadEditorialTasks);
