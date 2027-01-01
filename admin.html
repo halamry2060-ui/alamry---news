@@ -724,6 +724,24 @@ async function scanUnusedMedia(){
   const renderItems=()=>{
    out.innerHTML='';
    const heading=document.createElement('p');heading.textContent='عُثر على '+unused.length+' ملفًا لا يظهر ارتباطه بالمقالات. راجع المعاينة والبيانات قبل الحذف.';out.append(heading);
+   const totalBytes=unused.reduce((sum,item)=>sum+(item.size||0),0);
+   const summary=document.createElement('div');summary.className='unused-media-meta';
+   const countFact=document.createElement('span');countFact.textContent='عدد الملفات: '+unused.length;
+   const sizeFact=document.createElement('span');sizeFact.textContent='إجمالي المساحة: '+formatSize(totalBytes);
+   const imageFact=document.createElement('span');imageFact.textContent='الصور: '+unused.filter(item=>item.type==='صورة').length;
+   const videoFact=document.createElement('span');videoFact.textContent='الفيديوهات: '+unused.filter(item=>item.type==='فيديو').length;
+   summary.append(countFact,sizeFact,imageFact,videoFact);out.append(summary);
+   const exportButton=document.createElement('button');exportButton.type='button';exportButton.className='secondary';exportButton.textContent='تنزيل تقرير الملفات غير المستخدمة CSV';
+   exportButton.addEventListener('click',()=>{
+    const rows=[['نوع الوسيط','مجلد التخزين','مسار الملف','الحجم بالبايت','تاريخ الرفع','نوع MIME','رابط الملف']];
+    unused.forEach(item=>rows.push([item.type,item.bucket,item.path,item.size||0,item.createdAt||'',item.mime||'',item.url||'']));
+    const csv='\\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download='alamry-news-unused-media-'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+    message('appMsg','تم تنزيل تقرير الملفات غير المستخدمة. التقرير لا يحذف أي ملف.');
+   });
+   out.append(exportButton);
    unused.forEach(item=>{
     const row=document.createElement('div');row.className='unused-media-item';
     const details=document.createElement('div');details.style.minWidth='0';
