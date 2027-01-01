@@ -1162,10 +1162,42 @@ function renderArticleList(){
   const edit=document.createElement('button');edit.className='secondary';edit.textContent='تحرير';edit.onclick=()=>{switchAdminView('articleEditorPanel');editArticle(a.id);};
   const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>deleteArticle(a.id,a.title);
   actions.append(edit,del);
+  const historyPanel=document.createElement('div');
+  historyPanel.style.cssText='display:none;flex-basis:100%;width:100%;margin-top:10px;padding:12px;background:#f6f9f4;border:1px solid #e0e9dc;border-radius:10px';
+  const historyBtn=document.createElement('button');historyBtn.type='button';historyBtn.className='secondary';historyBtn.textContent='سجل التحرير';
+  historyBtn.onclick=()=>toggleArticleHistory(a.id,a.title,historyPanel,historyBtn);
+  actions.append(historyBtn);
   if(a.status==='published'&&a.slug){const open=document.createElement('button');open.className='secondary';open.textContent='عرض';open.onclick=()=>window.open('./?article='+encodeURIComponent(a.slug),'_blank','noopener');actions.append(open);}
-  row.append(info,actions);box.append(row);
+  row.append(info,actions,historyPanel);box.append(row);
  });
 }
+
+async function toggleArticleHistory(articleId,articleTitle,host,button){
+ if(host.style.display!=='none'){host.style.display='none';button.textContent='سجل التحرير';return;}
+ host.style.display='block';host.textContent='جارٍ تحميل سجل التحرير...';button.textContent='إخفاء السجل';
+ const {data,error}=await db.from('alamry_article_history')
+  .select('previous_stage,new_stage,previous_status,new_status,changed_at')
+  .eq('article_id',articleId).order('changed_at',{ascending:false}).limit(30);
+ if(error){
+  host.textContent='تعذر تحميل السجل. تأكد من تنفيذ تحديث ملف supabase-editorial-workflow.sql. التفاصيل: '+error.message;
+  return;
+ }
+ host.innerHTML='';
+ const heading=document.createElement('strong');heading.textContent='سجل مراحل: '+(articleTitle||'المقال');
+ host.append(heading);
+ if(!data?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='لا توجد تغييرات مسجلة لهذا المقال حتى الآن. ستُسجل التغييرات القادمة تلقائيًا.';host.append(empty);return;}
+ const labels={draft:'مسودة',review:'قيد المراجعة',ready:'جاهز للنشر',published:'منشور'};
+ data.forEach(item=>{
+  const line=document.createElement('div');line.style.cssText='padding:8px 0;border-bottom:1px solid #e3ebe1;font-size:13px;line-height:1.8';
+  const stageChange=(labels[item.previous_stage]||'—')+' ← '+(labels[item.new_stage]||'—');
+  const statusLabels={draft:'غير منشور',published:'منشور على الموقع'};
+  const statusChange=(statusLabels[item.previous_status]||'—')+' ← '+(statusLabels[item.new_status]||'—');
+  const date=item.changed_at?new Date(item.changed_at).toLocaleString('ar-EG'):'';
+  line.textContent=stageChange+' | حالة الموقع: '+statusChange+' | '+date;
+  host.append(line);
+ });
+}
+
 async function loadArticles(){
  const box=$('articlesList');box.textContent='جارٍ تحميل المقالات...';
  let {data,error}=await db.from('articles')
