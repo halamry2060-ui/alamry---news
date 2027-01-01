@@ -853,7 +853,7 @@ async function loadPublishedArticles() {
   try {
     const { data, error } = await newsDb
       .from('articles')
-      .select('id,title,slug,excerpt,content,published_at,image_url,categories(name)')
+      .select('id,title,slug,excerpt,content,published_at,image_url,video_url,categories(name)')
       .eq('status', 'published')
       .order('published_at', { ascending: false });
 
@@ -872,7 +872,8 @@ async function loadPublishedArticles() {
       gradient: 'from-emerald-800 to-green-600',
       icon: 'fa-newspaper',
       content: item.content || '',
-      image_url: item.image_url || ''
+      image_url: item.image_url || '',
+      video_url: item.video_url || ''
     }));
   } catch (error) {
     console.error('تعذر تحميل المقالات المنشورة:', error);
@@ -994,7 +995,8 @@ document.getElementById('share-message').textContent = '';
         : `<i class="fa-solid ${article.icon}"></i>`;
       document.getElementById('modal-body').innerHTML = `
         <p class="font-bold text-brand-greenDark">${article.summary}</p>
-        <p>${article.content}</p>
+        <div class="whitespace-pre-line leading-8">${article.content}</div>
+        ${article.video_url ? `<div class="mt-6"><video class="w-full rounded-xl bg-black" controls playsinline preload="metadata"><source src="${article.video_url}" type="video/mp4">عذرًا، لا يدعم متصفحك تشغيل هذا الفيديو.</video></div>` : ''}
       `;
       const modal = document.getElementById('article-modal');
       modal.classList.remove('hidden');
