@@ -660,12 +660,12 @@
           <h4 class="text-white font-extrabold mb-3 border-r-4 border-brand-gold pr-2.5">النشرة الزراعية الدورية</h4>
           <p class="text-xs text-gray-300 mb-3">اشترك ليصلك ملخص أسبوعي بالتنبيهات الموسمية، أسعار المحاصيل، وأهم الإرشادات.</p>
           <form id="newsletter-form" class="space-y-2">
-            <input id="newsletter-email" type="email" required placeholder="أدخل بريدك الإلكتروني أو رقم واتساب" class="w-full bg-white/10 border border-white/20 focus:border-brand-gold rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-400 outline-none" />
+            <input id="newsletter-email" type="email" required placeholder="أدخل بريدك الإلكتروني" class="w-full bg-white/10 border border-white/20 focus:border-brand-gold rounded-xl px-3 py-2.5 text-sm text-white placeholder-gray-400 outline-none" />
             <button type="submit" class="w-full bg-brand-gold hover:bg-brand-goldLight text-brand-greenDark font-extrabold py-2.5 rounded-xl text-sm transition">
               اشترك الآن مجانًا
             </button>
           </form>
-          <p id="newsletter-msg" class="hidden text-xs text-emerald-400 font-bold mt-2">تم اشتراكك بنجاح في نشرة العامري نيوز!</p>
+          <p id="newsletter-msg" class="hidden text-xs text-amber-300 font-bold mt-2" role="status" aria-live="polite">خدمة الاشتراك قيد التجهيز. لم يتم تسجيل بريدك الإلكتروني بعد.</p>
         </div>
       </div>
 
@@ -1611,10 +1611,12 @@ document.getElementById('share-message').textContent = '';
     }
 
     // --- Newsletter Form ---
+    // Do not claim a subscription until a real mailing-list service is connected.
     document.getElementById('newsletter-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      document.getElementById('newsletter-msg').classList.remove('hidden');
-      e.target.reset();
+      const message = document.getElementById('newsletter-msg');
+      message.textContent = 'خدمة الاشتراك قيد التجهيز. لم يتم تسجيل بريدك الإلكتروني بعد.';
+      message.classList.remove('hidden');
     });
 
       
