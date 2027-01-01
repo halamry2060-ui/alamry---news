@@ -372,6 +372,24 @@ body{background:#f2f5f1}
    <input id="inlineMediaSearch" type="search" placeholder="ابحث بعنوان الصورة أو المقال أو الكلمات المفتاحية..." style="width:100%;margin:10px 0">
    <div id="inlineMediaPickerList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;max-height:58vh;overflow:auto;padding:4px"></div>
   </dialog>
+  <dialog id="mediaMetadataDialog" style="width:min(620px,94vw);max-height:88vh;border:1px solid #d7e2d4;border-radius:16px;padding:20px;box-shadow:0 18px 55px #10201055">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div><h3 style="margin:0;color:#174c20">بيانات الوسيط التحريرية</h3><small class="muted">أضف بيانات تساعد على تنظيم الصور والفيديوهات والبحث عنها.</small></div>
+    <button type="button" class="secondary" id="closeMediaMetadataDialog">إغلاق</button>
+   </div>
+   <div id="mediaMetadataPreview" style="margin:14px 0;padding:10px;background:#f3f7f1;border-radius:10px;overflow-wrap:anywhere"></div>
+   <label for="mediaMetadataTitle" style="display:block;font-weight:700;margin:12px 0 5px">العنوان التحريري</label>
+   <input id="mediaMetadataTitle" type="text" maxlength="180" placeholder="مثال: حصاد محصول القمح في الحقل" style="width:100%">
+   <label for="mediaMetadataDescription" style="display:block;font-weight:700;margin:12px 0 5px">الوصف</label>
+   <textarea id="mediaMetadataDescription" rows="3" maxlength="500" placeholder="اكتب وصفًا مختصرًا يوضح محتوى الصورة أو الفيديو..." style="width:100%;resize:vertical"></textarea>
+   <label for="mediaMetadataKeywords" style="display:block;font-weight:700;margin:12px 0 5px">الكلمات المفتاحية</label>
+   <input id="mediaMetadataKeywords" type="text" maxlength="300" placeholder="قمح، حصاد، زراعة، سوهاج" style="width:100%">
+   <small class="muted" style="display:block;margin-top:5px">افصل بين الكلمات بفاصلة عربية أو إنجليزية أو فاصلة منقوطة.</small>
+   <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px">
+    <button type="button" class="secondary" id="cancelMediaMetadata">إلغاء</button>
+    <button type="button" id="saveMediaMetadata">حفظ البيانات</button>
+   </div>
+  </dialog>
   </div>
   <section class="writing-stats" aria-label="إحصاءات المقال">
    <h3>مؤشرات الكتابة المباشرة</h3>
@@ -909,35 +927,48 @@ async function loadMediaMetadata(){
  mediaMetadataMap=new Map((data||[]).map(item=>[item.storage_url,item]));
 }
 
-async function editMediaMetadata(media){
+let editingMediaMetadata=null;
+function editMediaMetadata(media){
  if(!mediaMetadataAvailable){
   message('appMsg','لتفعيل بيانات الوسائط، نفّذ ملف supabase-media-metadata-setup.sql مرة واحدة في محرر SQL داخل Supabase.');
   return;
  }
+ editingMediaMetadata=media;
  const old=mediaMetadataMap.get(media.url)||{};
- const editorialTitle=prompt('العنوان التحريري للوسيط:',old.editorial_title||media.title||'');
- if(editorialTitle===null)return;
- const description=prompt('وصف الوسيط:',old.description||'');
- if(description===null)return;
- const keywords=prompt('كلمات مفتاحية، افصل بينها بفواصل:',Array.isArray(old.keywords)?old.keywords.join('، '):'');
- if(keywords===null)return;
- const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){message('appMsg','انتهت جلسة الدخول. سجّل الدخول مجددًا.');return;}
- const payload={
-  storage_url:media.url,
-  media_type:media.type,
-  editorial_title:editorialTitle.trim(),
-  description:description.trim(),
-  keywords:keywords.split(/[,،؛]/).map(x=>x.trim()).filter(Boolean),
-  updated_by:user.id,
-  updated_at:new Date().toISOString()
- };
- const {error}=await db.from('alamry_media_metadata').upsert(payload,{onConflict:'storage_url'});
- if(error){message('appMsg','تعذر حفظ بيانات الوسيط: '+error.message);return;}
- mediaMetadataMap.set(media.url,payload);
- renderMediaLibrary(newsroomArticles);
- message('appMsg','تم حفظ بيانات الوسيط بنجاح.');
+ $('mediaMetadataTitle').value=old.editorial_title||media.title||'';
+ $('mediaMetadataDescription').value=old.description||'';
+ $('mediaMetadataKeywords').value=Array.isArray(old.keywords)?old.keywords.join('، '):'';
+ $('mediaMetadataPreview').textContent=media.type+' — '+(media.title||'مقال بدون عنوان')+' — '+media.fileName;
+ $('mediaMetadataDialog').showModal();
 }
+function closeMediaMetadataDialog(){
+ $('mediaMetadataDialog').close();
+ editingMediaMetadata=null;
+}
+$('closeMediaMetadataDialog')?.addEventListener('click',closeMediaMetadataDialog);
+$('cancelMediaMetadata')?.addEventListener('click',closeMediaMetadataDialog);
+$('mediaMetadataDialog')?.addEventListener('click',e=>{if(e.target===$('mediaMetadataDialog'))closeMediaMetadataDialog();});
+$('saveMediaMetadata')?.addEventListener('click',async()=>{
+ const media=editingMediaMetadata;if(!media)return;
+ const button=$('saveMediaMetadata');
+ const editorialTitle=$('mediaMetadataTitle').value.trim();
+ const description=$('mediaMetadataDescription').value.trim();
+ const keywords=$('mediaMetadataKeywords').value.split(/[,،؛]/).map(x=>x.trim()).filter(Boolean);
+ if(!editorialTitle){message('appMsg','اكتب عنوانًا تحريريًا للوسيط قبل الحفظ.');$('mediaMetadataTitle').focus();return;}
+ button.disabled=true;button.textContent='جارٍ الحفظ...';
+ try{
+  const {data:{user},error:userError}=await db.auth.getUser();
+  if(userError||!user)throw new Error('انتهت جلسة الدخول. سجّل الدخول مجددًا.');
+  const payload={storage_url:media.url,media_type:media.type,editorial_title:editorialTitle,description,keywords,updated_by:user.id,updated_at:new Date().toISOString()};
+  const {error}=await db.from('alamry_media_metadata').upsert(payload,{onConflict:'storage_url'});
+  if(error)throw error;
+  mediaMetadataMap.set(media.url,payload);
+  closeMediaMetadataDialog();
+  renderMediaLibrary(newsroomArticles);
+  message('appMsg','تم حفظ بيانات الوسيط وتحديث ظهوره في المكتبة.');
+ }catch(error){message('appMsg','تعذر حفظ بيانات الوسيط: '+(error?.message||'خطأ غير معروف'));}
+ finally{button.disabled=false;button.textContent='حفظ البيانات';}
+});
 
 function exportArticlesCsv(){
  const rows=[['العنوان','الرابط المختصر','الحالة','التصنيف','تاريخ الإنشاء','صورة','فيديو']];
