@@ -674,14 +674,26 @@ function exportMediaLibrary(){
    if(!item.titles.includes(title))item.titles.push(title);
   });
  });
- const rows=[['نوع الوسيط','العنوان المرجعي','عدد المقالات المرتبطة','عناوين المقالات','رابط الوسيط']];
- [...map.values()].forEach(item=>rows.push([item.type,item.title,item.titles.length,item.titles.join(' | '),item.url]));
+ const rows=[['نوع الوسيط','العنوان التحريري','التصنيف','الوصف التحريري','الكلمات المفتاحية','عدد المقالات المرتبطة','عناوين المقالات','رابط الوسيط']];
+ [...map.values()].forEach(item=>{
+  const meta=mediaMetadataMap.get(item.url)||{};
+  rows.push([
+   item.type,
+   meta.editorial_title||item.title,
+   meta.category||'عام',
+   meta.description||'',
+   Array.isArray(meta.keywords)?meta.keywords.join('، '):'',
+   item.titles.length,
+   item.titles.join(' | '),
+   item.url
+  ]);
+ });
  if(rows.length===1){message('appMsg','لا توجد وسائط لتصديرها حاليًا.');return;}
  const csv='\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='alamry-news-media-library-'+new Date().toISOString().slice(0,10)+'.csv';
  document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
- message('appMsg','تم تصدير فهرس مكتبة الوسائط. لم يتم تغيير أو حذف أي ملف.');
+ message('appMsg','تم تصدير فهرس مكتبة الوسائط شاملًا البيانات التحريرية والتصنيفات. لم يتم تغيير أو حذف أي ملف.');
 }
 $('exportMediaLibraryBtn')?.addEventListener('click',exportMediaLibrary);
 
