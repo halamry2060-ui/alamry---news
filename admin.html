@@ -349,7 +349,8 @@ body{background:#f2f5f1}
     <button type="button" id="insertArticleLink" title="إدراج رابط">إدراج رابط</button>
     <button type="button" data-command="removeFormat" title="إزالة تنسيق النص المحدد">مسح التنسيق</button>
     <label class="rich-color-label">لون النص <input id="richColor" type="color" value="#1b5e20"></label>
-    <button type="button" id="insertArticleImage">إدراج صورة داخل المقال</button><input id="inlineArticleImage" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <button type="button" id="insertArticleImage">رفع صورة داخل المقال</button><input id="inlineArticleImage" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <button type="button" id="insertLibraryImage" class="secondary">إدراج صورة من المكتبة</button>
     <span class="toolbar-separator" aria-hidden="true"></span>
     <button type="button" class="editor-template-btn" data-editor-template="section">＋ قسم جديد</button>
     <button type="button" class="editor-template-btn" data-editor-template="subsection">＋ عنوان فرعي</button>
@@ -362,6 +363,15 @@ body{background:#f2f5f1}
    </div>
    <div class="editor-help"><strong>طريقة التنسيق:</strong> اختر «عنوان رئيسي» للأفكار الأساسية، و«عنوان فرعي» للتفاصيل، واستخدم «معلومة مهمة» لإبراز الأرقام أو التوصيات. حدّد النص أولًا إذا أردت تغيير تنسيقه.</div>
    <div id="richEditor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="ابدأ كتابة مقالك هنا..."></div>
+  <dialog id="inlineMediaPicker" style="width:min(760px,94vw);max-height:85vh;border:1px solid #d7e2d4;border-radius:16px;padding:18px;box-shadow:0 18px 55px #10201055">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <h3 style="margin:0;color:#174c20">اختيار صورة من مكتبة الوسائط</h3>
+    <button type="button" class="secondary" id="closeInlineMediaPicker">إغلاق</button>
+   </div>
+   <p class="muted">اختر صورة سبق رفعها لإدراجها في موضع المؤشر داخل المقال، دون رفع نسخة جديدة.</p>
+   <input id="inlineMediaSearch" type="search" placeholder="ابحث بعنوان الصورة أو المقال أو الكلمات المفتاحية..." style="width:100%;margin:10px 0">
+   <div id="inlineMediaPickerList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;max-height:58vh;overflow:auto;padding:4px"></div>
+  </dialog>
   </div>
   <section class="writing-stats" aria-label="إحصاءات المقال">
    <h3>مؤشرات الكتابة المباشرة</h3>
@@ -1395,6 +1405,40 @@ async function copyEditorialReviewPrompt(){
 $('prepareReviewPrompt').addEventListener('click',buildEditorialReviewPrompt);
 $('copyReviewPrompt').addEventListener('click',copyEditorialReviewPrompt);
 $('excerpt').addEventListener('input',()=>{updateArticlePreview();updateArticleQuality();});$('title').addEventListener('input',()=>{updateArticleQuality();updateEditorialMetaPreview();});$('slug').addEventListener('input',updateEditorialMetaPreview);$('image').addEventListener('change',updateArticleQuality);
+function renderInlineMediaPicker(){
+ const host=$('inlineMediaPickerList');if(!host)return;host.innerHTML='';
+ const term=($('inlineMediaSearch').value||'').trim().toLocaleLowerCase('ar');
+ const unique=new Map();
+ (newsroomArticles||[]).forEach(article=>{
+  const url=article.image_url;if(!url)return;
+  const meta=mediaMetadataMap.get(url)||{};
+  if(!unique.has(url))unique.set(url,{url,title:meta.editorial_title||article.title||'صورة من المكتبة',description:meta.description||'',keywords:meta.keywords||[],articles:[]});
+  const item=unique.get(url);if(article.title&&!item.articles.includes(article.title))item.articles.push(article.title);
+ });
+ const items=[...unique.values()].filter(item=>[item.title,item.description,...item.keywords,...item.articles].join(' ').toLocaleLowerCase('ar').includes(term));
+ if(!items.length){host.textContent=unique.size?'لا توجد صور تطابق البحث.':'لا توجد صور مرتبطة بالمقالات في المكتبة.';return;}
+ items.forEach(item=>{
+  const card=document.createElement('div');card.style.cssText='border:1px solid #dce6da;border-radius:11px;padding:9px;background:#fff;display:flex;flex-direction:column;gap:7px';
+  const img=document.createElement('img');img.src=item.url;img.alt=item.title;img.loading='lazy';img.style.cssText='width:100%;height:112px;object-fit:cover;border-radius:7px;background:#eef2ec';
+  const title=document.createElement('strong');title.textContent=item.title;title.style.cssText='font-size:13px;line-height:1.5';
+  const related=document.createElement('small');related.textContent='مرتبطة بـ '+item.articles.length+' مقال';related.style.color='#687568';
+  const use=document.createElement('button');use.type='button';use.textContent='إدراج في موضع المؤشر';use.addEventListener('mousedown',e=>e.preventDefault());
+  use.addEventListener('click',()=>{
+   restoreRichSelection();
+   const html='<figure><img src="'+escapeRichText(item.url)+'" alt="'+escapeRichText(item.title)+'" title="'+escapeRichText(item.title)+'"></figure><p><br></p>';
+   document.execCommand('insertHTML',false,html);saveRichSelection();syncRichEditor();
+   $('inlineMediaPicker').close();message('appMsg','تم إدراج الصورة من المكتبة داخل المقال. احفظ المقال لتثبيت التعديل.');
+  });
+  card.append(img,title,related,use);host.append(card);
+ });
+}
+$('insertLibraryImage').addEventListener('mousedown',e=>{e.preventDefault();saveRichSelection();});
+$('insertLibraryImage').addEventListener('click',()=>{
+ saveRichSelection();renderInlineMediaPicker();$('inlineMediaPicker').showModal();$('inlineMediaSearch').focus();
+});
+$('closeInlineMediaPicker').addEventListener('click',()=>$('inlineMediaPicker').close());
+$('inlineMediaPicker').addEventListener('click',e=>{if(e.target===$('inlineMediaPicker'))$('inlineMediaPicker').close();});
+$('inlineMediaSearch').addEventListener('input',renderInlineMediaPicker);
 $('insertArticleImage').addEventListener('click',()=>$('inlineArticleImage').click());
 $('inlineArticleImage').addEventListener('change',async e=>{
  const f=e.target.files?.[0];if(!f)return;
