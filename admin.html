@@ -1605,27 +1605,27 @@ $('richEditor').addEventListener('input',()=>{syncRichEditor();updateArticleQual
 function runEditorialDiagnostics(){
  const title=$('title').value.trim();
  const editor=$('richEditor');
- const plain=(editor.innerText||editor.textContent||'').replace(/\\u00a0/g,' ').trim();
+ const plain=(editor.innerText||editor.textContent||'').replace(/\u00a0/g,' ').trim();
  const host=$('editorialDiagnostics');if(!host)return;
  const notes=[];
  if(!title)notes.push(['أدخل عنوانًا واضحًا للمقال.','warn']);
  else{
   if(title.length<25)notes.push(['العنوان قصير؛ أضف موضوع الخبر أو زاويته الأساسية.','warn']);
   if(title.length>90)notes.push(['العنوان طويل؛ اختصره مع الحفاظ على المعلومة الأساسية.','warn']);
-  if(/^(أخبار|تقرير|عاجل|هام|موضوع مهم)[\\s:：-]*$/i.test(title))notes.push(['العنوان عام ولا يوضح موضوع المقال.','warn']);
+  if(/^(أخبار|تقرير|عاجل|هام|موضوع مهم)[\s:：-]*$/i.test(title))notes.push(['العنوان عام ولا يوضح موضوع المقال.','warn']);
   if(/[!?؟]{2,}/.test(title))notes.push(['تجنب تكرار علامات التعجب أو الاستفهام في العنوان.','warn']);
  }
  if(!plain){notes.push(['أضف نص المقال لبدء الفحص.','warn']);}
  else{
   const paragraphs=Array.from(editor.querySelectorAll('p')).map(p=>(p.innerText||p.textContent||'').trim()).filter(Boolean);
-  const longParagraphs=paragraphs.filter(p=>p.split(/\\s+/).length>120).length;
+  const longParagraphs=paragraphs.filter(p=>p.split(/\s+/).length>120).length;
   if(longParagraphs)notes.push(['هناك '+longParagraphs+' فقرة طويلة تتجاوز 120 كلمة؛ قسّمها لتسهيل القراءة.','warn']);
-  const sentences=plain.split(/[.!؟?؛؛\\n]+/).map(s=>s.trim()).filter(s=>s.length>25);
-  const normalized=sentences.map(s=>s.replace(/[ً-ٟـ]/g,'').replace(/[\\s،,:؛.!؟?]+/g,' ').trim().toLocaleLowerCase('ar'));
+  const sentences=plain.split(/[.!؟?؛؛\n]+/).map(s=>s.trim()).filter(s=>s.length>25);
+  const normalized=sentences.map(s=>s.replace(/[ً-ٟـ]/g,'').replace(/[\s،,:؛.!؟?]+/g,' ').trim().toLocaleLowerCase('ar'));
   const seen=new Set();let duplicateSentences=0;
   normalized.forEach(s=>{if(seen.has(s))duplicateSentences++;else seen.add(s);});
   if(duplicateSentences)notes.push(['رُصدت '+duplicateSentences+' جملة مكررة حرفيًا أو شبه حرفيًا؛ راجعها.','warn']);
-  const words=plain.toLocaleLowerCase('ar').match(/[\\p{L}\\p{N}]{3,}/gu)||[];
+  const words=plain.toLocaleLowerCase('ar').match(/[\p{L}\p{N}]{3,}/gu)||[];
   const stop=new Set(['على','إلى','الى','هذا','هذه','ذلك','تلك','هناك','التي','الذي','كما','حيث','بعد','قبل','من','في','عن','مع','وقد','كان','كانت','يكون','تكون','أنه','إنه','أن','إن','هو','هي','تم','لدى','بين']);
   const counts=new Map();
   words.forEach(w=>{if(!stop.has(w))counts.set(w,(counts.get(w)||0)+1);});
