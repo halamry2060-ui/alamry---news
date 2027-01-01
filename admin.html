@@ -142,6 +142,11 @@ body{background:#f2f5f1}
 .media-card img{width:100%;height:135px;object-fit:cover;display:block}
 .media-card .media-info{padding:10px;font-size:12px}
 .media-card a{color:#17551e;font-weight:700;text-decoration:none}
+.selected-image-preview{margin:10px 0;padding:10px;border:1px dashed #cbd9c8;border-radius:10px;color:#687568;font-size:12px;display:flex;align-items:center;gap:12px;min-height:56px}
+.selected-image-preview img{width:88px;height:62px;object-fit:cover;border-radius:7px}
+.selected-image-preview button{margin-right:auto}
+.media-card .use-media-image{display:block;width:100%;margin-top:8px;background:#1b5e20;color:#fff;border:0;border-radius:7px;padding:8px;font-size:12px;font-weight:700}
+
 .media-library-tools{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;gap:9px;align-items:center;margin:14px 0}
 .media-library-tools input,.media-library-tools select{width:100%;min-width:0}
 .media-library-tools #mediaLibraryCount{font-size:12px;white-space:nowrap}
@@ -385,7 +390,9 @@ body{background:#f2f5f1}
 
   <label>صورة المقال</label>
   <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
-  <p class="muted">الصور المدعومة JPG وPNG وWebP، بحد أقصى 5 ميجابايت.</p>
+  <input id="selectedImageUrl" type="hidden" value="">
+  <p class="muted">الصور المدعومة JPG وPNG وWebP، بحد أقصى 5 ميجابايت. يمكنك أيضًا اختيار صورة سبق استخدامها من مكتبة الوسائط.</p>
+  <div id="selectedImagePreview" class="selected-image-preview" aria-live="polite">لم يتم اختيار صورة رئيسية بعد.</div>
 
   <label>فيديو المقال من الهاتف</label>
   <input id="video" type="file" accept="video/mp4,video/webm,video/quicktime">
@@ -602,6 +609,17 @@ function renderDashboardStats(rows){
 $('mediaSearch').addEventListener('input',()=>renderMediaLibrary(newsroomArticles));
 $('mediaTypeFilter').addEventListener('change',()=>renderMediaLibrary(newsroomArticles));
 
+function setSelectedArticleImage(url,title){
+ const field=$('selectedImageUrl'),box=$('selectedImagePreview');if(!field||!box)return;
+ field.value=url||'';
+ box.innerHTML='';
+ if(!url){box.textContent='لم يتم اختيار صورة رئيسية بعد.';return;}
+ const img=document.createElement('img');img.src=url;img.alt=title||'الصورة الرئيسية المختارة';
+ const label=document.createElement('span');label.textContent='الصورة الرئيسية المختارة من المكتبة'+(title?' — '+title:'');
+ const clear=document.createElement('button');clear.type='button';clear.className='secondary';clear.textContent='إلغاء الاختيار';clear.addEventListener('click',()=>setSelectedArticleImage('',''));
+ box.append(img,label,clear);
+}
+$('image').addEventListener('change',()=>{if($('image').files?.[0])setSelectedArticleImage('','');});
 function renderMediaLibrary(rows){
  const grid=$('mediaLibraryGrid');if(!grid)return;grid.innerHTML='';
  const media=[];
@@ -615,6 +633,7 @@ function renderMediaLibrary(rows){
   if(m.type==='صورة'){const img=document.createElement('img');img.src=m.url;img.alt=m.title;img.loading='lazy';img.onerror=()=>{img.alt='تعذر تحميل الصورة';img.style.display='none';};card.append(img);}
   else{const video=document.createElement('video');video.src=m.url;video.controls=true;video.preload='metadata';video.playsInline=true;video.style.cssText='width:100%;height:150px;object-fit:contain;background:#172018';card.append(video);}
   const info=document.createElement('div');info.className='media-info';const name=document.createElement('div');name.textContent=m.title;const kind=document.createElement('small');kind.textContent=m.type;const link=document.createElement('a');link.href=m.url;link.target='_blank';link.rel='noopener';link.textContent='فتح '+m.type;
+  if(m.type==='صورة'){const use=document.createElement('button');use.type='button';use.className='use-media-image';use.textContent='استخدام صورة المقال';use.addEventListener('click',()=>{setSelectedArticleImage(m.url,m.title);document.querySelector('[data-view="articleEditorPanel"]')?.click();message('appMsg','تم اختيار الصورة الرئيسية. احفظ المقال لتثبيت الاختيار.');});info.append(use);}
   const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='نسخ الرابط';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(m.url);copy.textContent='تم النسخ';}catch(e){const temp=document.createElement('textarea');temp.value=m.url;document.body.append(temp);temp.select();const ok=document.execCommand('copy');temp.remove();copy.textContent=ok?'تم النسخ':'انسخ الرابط من زر الفتح';}});
   info.append(name,kind,document.createElement('br'),link,copy);card.append(info);grid.append(card);
  });
@@ -780,7 +799,7 @@ async function saveArticle(){
   }
 
   const file = $('image').files[0];
-  let image_url = null;
+  let image_url = $('selectedImageUrl').value.trim() || null;
   if(file){
    const allowedTypes = ['image/jpeg','image/png','image/webp'];
    if(!allowedTypes.includes(file.type)){
@@ -902,6 +921,7 @@ async function editArticle(id){
  $('category').value = data.category_id || '';
  $('status').value = data.status;
  $('image').value = '';
+ setSelectedArticleImage(data.image_url||'',data.title||'');
 
  $('formTitle').textContent = 'تعديل المقال';
  updateArticlePreview();
@@ -936,6 +956,7 @@ function clearForm(){
  $('category').value = '';
  $('status').value = 'draft';
  $('image').value = '';
+ setSelectedArticleImage('','');
  $('formTitle').textContent = 'إضافة مقال جديد';
  syncRichEditor();
 }
