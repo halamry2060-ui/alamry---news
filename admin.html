@@ -494,7 +494,17 @@ body{background:#f2f5f1}
      <div class="stat-card"><div class="stat-label">مواد بها صورة</div><div class="stat-value" id="reportWithImage">—</div><div class="stat-note">صور المقالات</div></div>
      <div class="stat-card"><div class="stat-label">مواد بها فيديو</div><div class="stat-value" id="reportWithVideo">—</div><div class="stat-note">فيديوهات المقالات</div></div>
      <div class="stat-card"><div class="stat-label">بدون صورة</div><div class="stat-value" id="reportNoImage">—</div><div class="stat-note">مواد تحتاج إلى صورة بارزة</div></div>
-    </div></div>
+    </div>
+     <div class="overview-box" style="margin-top:18px"><h3>مؤشرات جودة مكتبة الوسائط</h3><p class="muted">تعتمد المؤشرات على الصور والفيديوهات المرتبطة بالمقالات وبياناتها التحريرية المسجلة.</p>
+      <div class="stat-grid">
+       <div class="stat-card"><div class="stat-label">إجمالي الوسائط الفريدة</div><div class="stat-value" id="reportMediaTotal">—</div><div class="stat-note">صور وفيديوهات دون تكرار الرابط</div></div>
+       <div class="stat-card"><div class="stat-label">بيانات مكتملة</div><div class="stat-value" id="reportMediaComplete">—</div><div class="stat-note">عنوان ووصف وكلمات مفتاحية</div></div>
+       <div class="stat-card"><div class="stat-label">تحتاج استكمالًا</div><div class="stat-value" id="reportMediaMissing">—</div><div class="stat-note">وسائط ينقصها حقل تحريري</div></div>
+       <div class="stat-card"><div class="stat-label">نسبة اكتمال البيانات</div><div class="stat-value" id="reportMediaRate">—</div><div class="stat-note">من إجمالي الوسائط الفريدة</div></div>
+      </div>
+      <h3 style="margin-top:18px">توزيع الوسائط حسب التصنيف</h3><div id="reportMediaCategories" class="muted">جارٍ حساب التصنيفات...</div>
+     </div>
+    </div>
    </section>
   </div>
  </div>
@@ -634,6 +644,33 @@ function renderDashboardStats(rows){
  $('reportWithImage').textContent=rows.filter(a=>a.image_url).length;
  $('reportWithVideo').textContent=rows.filter(a=>a.video_url).length;
  $('reportNoImage').textContent=rows.filter(a=>!a.image_url).length;
+ const mediaMap=new Map();
+ (rows||[]).forEach(article=>[['صورة',article.image_url],['فيديو',article.video_url]].forEach(([type,url])=>{if(url)mediaMap.set(type+'|'+url,{type,url});}));
+ let complete=0;const categoryCounts=new Map();
+ [...mediaMap.values()].forEach(item=>{
+  const meta=mediaMetadataMap.get(item.url)||{};
+  const isComplete=Boolean((meta.editorial_title||'').trim()&&(meta.description||'').trim()&&Array.isArray(meta.keywords)&&meta.keywords.length);
+  if(isComplete)complete++;
+  const category=(meta.category||'عام').trim()||'عام';
+  categoryCounts.set(category,(categoryCounts.get(category)||0)+1);
+ });
+ const mediaTotal=mediaMap.size,missing=mediaTotal-complete;
+ $('reportMediaTotal').textContent=mediaTotal;
+ $('reportMediaComplete').textContent=complete;
+ $('reportMediaMissing').textContent=missing;
+ $('reportMediaRate').textContent=(mediaTotal?Math.round(complete/mediaTotal*100):0)+'%';
+ const categoryHost=$('reportMediaCategories');categoryHost.innerHTML='';
+ if(!categoryCounts.size){categoryHost.textContent='لا توجد وسائط مرتبطة بالمقالات حتى الآن.';}
+ else{
+  const table=document.createElement('div');table.style.cssText='display:grid;gap:7px';
+  [...categoryCounts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ar')).forEach(([category,count])=>{
+   const line=document.createElement('div');line.style.cssText='display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 11px;border:1px solid #e3eadf;border-radius:8px;background:#fff';
+   const label=document.createElement('strong');label.textContent=category;
+   const value=document.createElement('span');value.textContent=count+' وسيط';value.style.cssText='font-weight:800;color:#1b5e20;white-space:nowrap';
+   line.append(label,value);table.append(line);
+  });
+  categoryHost.append(table);
+ }
  const recent=$('recentArticles');recent.innerHTML='';
  if(!rows.length){recent.textContent='لا توجد مواد تحريرية بعد.';return;}
  rows.slice(0,6).forEach(a=>{const row=document.createElement('div');row.className='recent-row';const title=document.createElement('strong');title.textContent=a.title||'بدون عنوان';const meta=document.createElement('small');meta.textContent=a.status==='published'?'منشور':'مسودة';row.append(title,meta);recent.append(row);});
