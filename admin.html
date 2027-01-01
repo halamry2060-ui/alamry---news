@@ -608,6 +608,7 @@ function renderDashboardStats(rows){
 }
 $('mediaSearch').addEventListener('input',()=>renderMediaLibrary(newsroomArticles));
 $('mediaTypeFilter').addEventListener('change',()=>renderMediaLibrary(newsroomArticles));
+$('mediaSort').addEventListener('change',()=>renderMediaLibrary(newsroomArticles));
 
 function setSelectedArticleImage(url,title){
  const field=$('selectedImageUrl'),box=$('selectedImagePreview');if(!field||!box)return;
