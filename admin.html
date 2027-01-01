@@ -178,16 +178,6 @@ body{background:#f2f5f1}
 
 <main class="container admin-container">
 
-<script>
-window.addEventListener('error', function(e) {
-  const box = document.getElementById('loginMsg');
-  if (box) box.textContent = 'تعذر تشغيل لوحة الدخول: ' + (e.message || 'خطأ في تحميل أحد ملفات الصفحة');
-});
-window.addEventListener('unhandledrejection', function(e) {
-  const box = document.getElementById('loginMsg');
-  if (box) box.textContent = 'تعذر إكمال العملية: ' + (e.reason?.message || String(e.reason || 'خطأ غير معروف'));
-});
-</script>
 <!-- تسجيل الدخول -->
 <section id="login" class="panel">
  <h2>دخول المسؤول</h2>
@@ -864,34 +854,40 @@ function clearForm(){
  syncRichEditor();
 }
 
-/* تسجيل الدخول */
-$('loginBtn').addEventListener('click', async()=>{
- message('loginMsg','جارٍ التحقق...');
-
- const {data,error} = await db.auth.signInWithPassword({
-  email:$('email').value.trim(),
-  password:$('password').value
- });
-
- if(error){
-  message('loginMsg','تعذر تسجيل الدخول: '+error.message);
-  return;
- }
-
+/* تسجيل الدخول والتحقق من صلاحية المسؤول */
+async function handleAdminLogin(){
+ const button=$('loginBtn');
+ const email=$('email').value.trim();
+ const password=$('password').value;
+ if(!email){message('loginMsg','أدخل البريد الإلكتروني.');$('email').focus();return;}
+ if(!password){message('loginMsg','أدخل كلمة المرور.');$('password').focus();return;}
+ if(button.disabled)return;
+ button.disabled=true;
+ button.textContent='جارٍ التحقق...';
+ message('loginMsg','جارٍ التحقق من بيانات الحساب وصلاحية المسؤول...');
  try{
-  if(!await isAdmin(data.user)){
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(!data?.user)throw new Error('لم يتم استلام بيانات الحساب من خدمة الدخول.');
+  const allowed=await isAdmin(data.user);
+  if(!allowed){
    await db.auth.signOut();
-   message('loginMsg','هذا الحساب لا يملك صلاحية المسؤول.');
+   message('loginMsg','تم رفض الدخول: هذا الحساب لا يملك صلاحية المسؤول.');
    return;
   }
-
-  message('loginMsg','تم تسجيل الدخول.');
+  message('loginMsg','تم التحقق بنجاح. جارٍ فتح لوحة الإدارة...');
   await showDashboard(data.user);
-
- }catch(e){
-  message('loginMsg','تعذر التحقق من الصلاحية: '+e.message);
+ }catch(error){
+  message('loginMsg','تعذر تسجيل الدخول: '+(error?.message||'حدث خطأ غير معروف.'));
+ }finally{
+  button.disabled=false;
+  button.textContent='تسجيل الدخول';
  }
-});
+}
+$('loginBtn').addEventListener('click',handleAdminLogin);
+['email','password'].forEach(id=>$ (id).addEventListener('keydown',event=>{
+ if(event.key==='Enter')handleAdminLogin();
+}));
 
 /* تسجيل الخروج */
 $('logoutBtn').onclick = async()=>{
