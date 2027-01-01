@@ -67,6 +67,23 @@ button.danger{background:#a52d2d}
  .panel{padding:16px}
  header h1{font-size:18px}
 }
+
+.editor-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.editor-toolbar .tool-btn{padding:9px 12px;font-size:13px;border-radius:8px}
+.editor-toolbar .tool-btn.secondary{background:#e8efe7;color:var(--dark)}
+.preview-heading{font-weight:800;color:var(--dark);margin:18px 0 8px}
+.article-preview{background:#fff;border:1px solid #dce6da;border-radius:12px;padding:18px;margin:8px 0 18px;line-height:2;color:#26352a;min-height:80px;overflow-wrap:anywhere}
+.article-preview .preview-lead{background:#f2f7f1;border-right:4px solid var(--gold);border-radius:8px;padding:10px 13px;color:var(--dark);font-weight:800;margin:0 0 16px}
+.article-preview p{margin:0 0 14px;text-align:justify}
+.article-preview h2{font-size:20px;color:var(--dark);font-weight:800;border-right:4px solid var(--gold);padding:0 12px 5px 0;margin:24px 0 10px}
+.article-preview h3{font-size:17px;color:var(--green);font-weight:800;margin:18px 0 8px}
+.article-preview ul,.article-preview ol{padding-right:26px;margin:8px 0 16px}
+.article-preview li{margin:5px 0}
+.article-preview li::marker{color:var(--gold)}
+.article-preview blockquote{background:#faf8ef;border-right:4px solid var(--gold);padding:10px 14px;border-radius:8px;margin:14px 0;color:#536052}
+.article-preview hr{border:0;border-top:1px solid #dce6da;margin:20px 0}
+@media(max-width:650px){.editor-toolbar .tool-btn{flex:1 1 30%;padding:8px 5px;font-size:12px}.article-preview{padding:13px;font-size:14px}}
+
 </style>
 </head>
 
@@ -186,6 +203,18 @@ button.danger{background:#a52d2d}
 2. الخطوة الثانية
 
 > اقتباس أو تصريح مهم"></textarea>
+  <div class="editor-toolbar" role="toolbar" aria-label="أدوات تنسيق المقال">
+   <button type="button" class="tool-btn" data-format="h2">عنوان رئيسي</button>
+   <button type="button" class="tool-btn" data-format="h3">عنوان فرعي</button>
+   <button type="button" class="tool-btn" data-format="bullet">قائمة نقطية</button>
+   <button type="button" class="tool-btn" data-format="number">قائمة مرقمة</button>
+   <button type="button" class="tool-btn" data-format="quote">اقتباس</button>
+   <button type="button" class="tool-btn" data-format="hr">فاصل</button>
+   <button type="button" class="tool-btn secondary" data-format="paragraph">فقرة جديدة</button>
+  </div>
+  <div class="preview-heading">معاينة مباشرة لشكل المقال</div>
+  <div id="articlePreview" class="article-preview" aria-live="polite">اكتب نص المقال لتظهر المعاينة هنا.</div>
+
   <p class="muted">للتنسيق الاحترافي: اترك سطرًا فارغًا بين الفقرات، واكتب ## قبل العنوان الرئيسي، و### قبل العنوان الفرعي، واستخدم - للقوائم و1. للقوائم المرقمة. سيظهر المقال بعناوين خضراء ولمسات ذهبية تلقائيًا.</p>
 
   <label>صورة المقال</label>
@@ -592,6 +621,7 @@ async function editArticle(id){
  $('image').value = '';
 
  $('formTitle').textContent = 'تعديل المقال';
+ updateArticlePreview();
  window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -624,6 +654,7 @@ function clearForm(){
  $('status').value = 'draft';
  $('image').value = '';
  $('formTitle').textContent = 'إضافة مقال جديد';
+ updateArticlePreview();
 }
 
 /* تسجيل الدخول */
@@ -687,6 +718,60 @@ $('addCategory').onclick = async()=>{
  await loadCategories();
  message('appMsg','تمت إضافة التصنيف.');
 };
+
+
+/* محرر بصري ومعاينة فورية للمقال */
+function escapePreviewText(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function articleTextToPreview(value){
+ const lines=String(value??'').replace(/\r/g,'').split('\n');
+ const out=[]; let para=[]; let list=null;
+ const flush=()=>{if(para.length){out.push('<p>'+escapePreviewText(para.join(' ').trim())+'</p>');para=[];}};
+ const close=()=>{if(list){out.push('</'+list+'>');list=null;}};
+ for(const raw of lines){
+  const line=raw.trim();
+  if(!line){flush();close();continue;}
+  if(/^---+$/.test(line)){flush();close();out.push('<hr>');continue;}
+  if(/^##\s+/.test(line)){flush();close();out.push('<h2>'+escapePreviewText(line.replace(/^##\s+/,''))+'</h2>');continue;}
+  if(/^###\s+/.test(line)||/^#\s+/.test(line)){flush();close();out.push('<h3>'+escapePreviewText(line.replace(/^#{1,3}\s+/,''))+'</h3>');continue;}
+  if(/^>\s?/.test(line)){flush();close();out.push('<blockquote>'+escapePreviewText(line.replace(/^>\s?/,''))+'</blockquote>');continue;}
+  const bullet=/^[-*•]\s+/.test(line), numbered=/^\d+[.)،-]\s+/.test(line);
+  if(bullet||numbered){flush();const next=numbered?'ol':'ul';if(list!==next){close();out.push('<'+next+'>');list=next;}out.push('<li>'+escapePreviewText(line.replace(bullet?/^[-*•]\s+/:/^\d+[.)،-]\s+/,''))+'</li>');continue;}
+  close();para.push(line);
+ }
+ flush();close();return out.join('');
+}
+function updateArticlePreview(){
+ const preview=$('articlePreview');
+ if(!preview)return;
+ const summary=$('excerpt').value.trim();
+ const body=articleTextToPreview($('content').value);
+ preview.innerHTML=(summary?'<div class="preview-lead">'+escapePreviewText(summary)+'</div>':'')+(body||'اكتب نص المقال لتظهر المعاينة هنا.');
+}
+function insertArticleFormat(format){
+ const field=$('content');field.focus();
+ const start=field.selectionStart,end=field.selectionEnd;
+ const value=field.value;
+ if(format==='hr'||format==='paragraph'){
+  const addition=format==='hr'?'\\n---\\n':'\\n\\n';
+  field.setRangeText(addition,start,end,'end');
+ }else{
+  const lineStart=value.lastIndexOf('\\n',Math.max(0,start-1))+1;
+  const prefixes={h2:'## ',h3:'### ',bullet:'- ',number:'1. ',quote:'> '};
+  const prefix=prefixes[format];if(!prefix)return;
+  const lineEnd=value.indexOf('\\n',start);const endLine=lineEnd<0?value.length:lineEnd;
+  const current=value.slice(lineStart,endLine);
+  if(!current.startsWith(prefix))field.setRangeText(prefix,lineStart,lineStart,'end');
+ }
+ field.dispatchEvent(new Event('input',{bubbles:true}));
+ field.focus();
+}
+document.querySelectorAll('[data-format]').forEach(button=>{
+ button.addEventListener('click',()=>insertArticleFormat(button.dataset.format));
+});
+$('content').addEventListener('input',updateArticlePreview);
+$('excerpt').addEventListener('input',updateArticlePreview);
 
 /* الأزرار */
 $('saveBtn').onclick = saveArticle;
