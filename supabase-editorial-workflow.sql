@@ -8,8 +8,7 @@ update public.articles
 set editorial_stage = case
   when status = 'published' then 'published'
   else 'draft'
-end
-;
+end;
 
 do $$
 begin
