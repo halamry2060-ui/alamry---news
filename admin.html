@@ -127,6 +127,16 @@ body{background:#f2f5f1}
 .stat-card .stat-label{font-size:12px;color:#718071;font-weight:700}
 .stat-card .stat-value{font-size:27px;font-weight:800;color:#173f1d;margin:5px 0}
 .stat-card .stat-note{font-size:11px;color:#8b978a}
+.editorial-stage-overview{margin:0 0 16px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 16px #163d1608}
+.editorial-stage-overview h3{margin:0 0 12px;color:#243c28;font-size:15px;font-weight:900}
+.editorial-stage-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.editorial-stage-card{padding:12px 10px;border:1px solid #e3ebe1;border-radius:10px;background:#f8faf7;min-width:0}
+.editorial-stage-card strong{display:block;font-size:25px;line-height:1.4;font-weight:900;color:#174c20}
+.editorial-stage-card span{display:block;font-size:12px;font-weight:700;color:#657465}
+.editorial-stage-card small{display:block;margin-top:3px;font-size:10px;color:#8b978a}
+.editorial-stage-progress{height:8px;background:#edf1eb;border-radius:20px;overflow:hidden;margin-top:13px}
+.editorial-stage-progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#d4af37,#1b5e20);border-radius:20px;transition:width .25s}
+@media(max-width:650px){.editorial-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-stage-card strong{font-size:22px}}
 .overview-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}
 .overview-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:15px;min-width:0}
 .overview-box h3{font-size:16px;margin:0 0 13px;color:#243c28}
@@ -298,6 +308,17 @@ body{background:#f2f5f1}
      <div class="stat-card"><div class="stat-label">مواد منشورة</div><div class="stat-value" id="statPublished">—</div><div class="stat-note">متاحة للقراء</div></div>
      <div class="stat-card"><div class="stat-label">مسودات</div><div class="stat-value" id="statDrafts">—</div><div class="stat-note">تحتاج إلى استكمال أو مراجعة</div></div>
      <div class="stat-card"><div class="stat-label">التصنيفات</div><div class="stat-value" id="statCategories">—</div><div class="stat-note">أقسام المحتوى الحالية</div></div>
+    </div>
+    <div class="editorial-stage-overview">
+     <h3>مؤشرات سير العمل التحريري</h3>
+     <div class="editorial-stage-grid">
+      <div class="editorial-stage-card"><strong id="stageCountDraft">—</strong><span>مسودة</span><small>مواد قيد الإعداد</small></div>
+      <div class="editorial-stage-card"><strong id="stageCountReview">—</strong><span>قيد المراجعة</span><small>تحتاج إلى تدقيق</small></div>
+      <div class="editorial-stage-card"><strong id="stageCountReady">—</strong><span>جاهز للنشر</span><small>بانتظار قرار النشر</small></div>
+      <div class="editorial-stage-card"><strong id="stageCountPublished">—</strong><span>مرحلة منشور</span><small>اكتمل مسارها التحريري</small></div>
+     </div>
+     <div class="editorial-stage-progress" role="progressbar" aria-label="نسبة المواد المكتملة تحريريًا" aria-valuemin="0" aria-valuemax="100" id="editorialStageProgress"><span id="editorialStageProgressBar"></span></div>
+     <div class="stat-note" id="editorialStageProgressLabel">نسبة اكتمال المسار التحريري: —</div>
     </div>
     <div class="overview-grid">
      <div class="overview-box"><h3>أحدث المواد التحريرية</h3><div id="recentArticles" class="muted">جارٍ تحميل البيانات...</div></div>
@@ -719,6 +740,19 @@ document.addEventListener('click',event=>{
 
 function renderDashboardStats(rows){
  const total=rows.length,published=rows.filter(a=>a.status==='published').length,drafts=rows.filter(a=>a.status!=='published').length;
+ const stageCounts={draft:0,review:0,ready:0,published:0};
+ (rows||[]).forEach(article=>{
+  const stage=article.editorial_stage||(article.status==='published'?'published':'draft');
+  if(Object.prototype.hasOwnProperty.call(stageCounts,stage))stageCounts[stage]++;
+ });
+ $('stageCountDraft').textContent=stageCounts.draft;
+ $('stageCountReview').textContent=stageCounts.review;
+ $('stageCountReady').textContent=stageCounts.ready;
+ $('stageCountPublished').textContent=stageCounts.published;
+ const completed=stageCounts.published,completionRate=total?Math.round(completed/total*100):0;
+ $('editorialStageProgressBar').style.width=completionRate+'%';
+ $('editorialStageProgress').setAttribute('aria-valuenow',String(completionRate));
+ $('editorialStageProgressLabel').textContent='نسبة اكتمال المسار التحريري: '+completionRate+'% ('+completed+' من '+total+' مادة)';
  $('statTotal').textContent=total;$('statPublished').textContent=published;$('statDrafts').textContent=drafts;
  $('reportPublishRate').textContent=(total?Math.round(published/total*100):0)+'%';
  $('reportWithImage').textContent=rows.filter(a=>a.image_url).length;
@@ -754,7 +788,8 @@ function renderDashboardStats(rows){
  renderArticleCompletenessReport(rows);
  const recent=$('recentArticles');recent.innerHTML='';
  if(!rows.length){recent.textContent='لا توجد مواد تحريرية بعد.';return;}
- rows.slice(0,6).forEach(a=>{const row=document.createElement('div');row.className='recent-row';const title=document.createElement('strong');title.textContent=a.title||'بدون عنوان';const meta=document.createElement('small');meta.textContent=a.status==='published'?'منشور':'مسودة';row.append(title,meta);recent.append(row);});
+ const stageLabels={draft:'مسودة',review:'قيد المراجعة',ready:'جاهز للنشر',published:'منشور'};
+ rows.slice(0,6).forEach(a=>{const row=document.createElement('div');row.className='recent-row';const title=document.createElement('strong');title.textContent=a.title||'بدون عنوان';const meta=document.createElement('small');meta.textContent=stageLabels[a.editorial_stage||(a.status==='published'?'published':'draft')]||'مسودة';row.append(title,meta);recent.append(row);});
 }
 $('mediaSearch').addEventListener('input',()=>renderMediaLibrary(newsroomArticles));
 $('mediaTypeFilter').addEventListener('change',()=>renderMediaLibrary(newsroomArticles));
