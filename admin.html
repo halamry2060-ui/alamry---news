@@ -289,6 +289,7 @@ body{background:#f2f5f1}
     <button data-view="articleListPanel"><span class="nav-symbol">▤</span>إدارة الأخبار</button>
     <button data-view="mediaLibraryPanel"><span class="nav-symbol">▧</span>مكتبة الوسائط</button>
     <button data-view="editorialCalendarPanel"><span class="nav-symbol">▦</span>تقويم النشر</button>
+    <button data-view="editorialTasksPanel"><span class="nav-symbol">☑</span>مهام التحرير</button>
     <button data-view="categoriesPanel"><span class="nav-symbol">▦</span>الأقسام والتصنيفات</button>
     <button data-view="reportsPanel"><span class="nav-symbol">▥</span>التقارير</button>
    </nav>
@@ -541,6 +542,26 @@ body{background:#f2f5f1}
      <div class="actions"><button type="button" class="secondary" data-go="articleEditorPanel">فتح محرر المقالات لإضافة تصنيف</button></div>
     </div>
    </section>
+   <section id="editorialTasksPanel" class="dashboard-view">
+    <div class="overview-box">
+     <h3>إدارة مهام غرفة الأخبار</h3>
+     <p class="muted">أنشئ مهمة تحريرية، اربطها بمقال، وحدد المسؤول والموعد النهائي.</p>
+     <div class="stat-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="stat-card"><div class="stat-label">كل المهام</div><div class="stat-value" id="taskCountAll">—</div></div>
+      <div class="stat-card"><div class="stat-label">قيد التنفيذ</div><div class="stat-value" id="taskCountPending">—</div></div>
+      <div class="stat-card"><div class="stat-label">مكتملة</div><div class="stat-value" id="taskCountDone">—</div></div>
+     </div>
+     <form id="editorialTaskForm" class="panel" style="margin:14px 0;padding:16px">
+      <h3>إضافة مهمة جديدة</h3>
+      <label for="taskTitle">عنوان المهمة</label><input id="taskTitle" maxlength="180" required placeholder="مثال: مراجعة الخبر قبل النشر">
+      <div class="grid"><div><label for="taskArticle">المقال المرتبط (اختياري)</label><select id="taskArticle"><option value="">بدون مقال محدد</option></select></div><div><label for="taskAssignee">البريد الإلكتروني للمسؤول</label><input id="taskAssignee" type="email" placeholder="editor@example.com"></div></div>
+      <div class="grid"><div><label for="taskDueDate">الموعد النهائي</label><input id="taskDueDate" type="date"></div><div><label for="taskDetails">تفاصيل المهمة</label><input id="taskDetails" maxlength="500" placeholder="تعليمات مختصرة للمحرر"></div></div>
+      <div class="actions"><button id="saveEditorialTask" type="submit">حفظ المهمة</button><button id="refreshEditorialTasks" class="secondary" type="button">تحديث المهام</button></div>
+      <div id="taskMessage" class="status" aria-live="polite"></div>
+     </form>
+     <h3>قائمة المهام</h3><div id="editorialTasksList" class="muted">جارٍ تحميل المهام...</div>
+    </div>
+   </section>
    <section id="reportsPanel" class="dashboard-view">
     <div class="overview-box"><h3>ملخص الأداء التحريري</h3><p class="muted">إحصاءات المحتوى المتاحة حاليًا من قاعدة البيانات. لا تتضمن زيارات الموقع أو تفاعل القراء لعدم ربط نظام تحليلات بعد.</p><div class="stat-grid">
      <div class="stat-card"><div class="stat-label">نسبة النشر</div><div class="stat-value" id="reportPublishRate">—</div><div class="stat-note">من إجمالي المواد</div></div>
@@ -688,6 +709,7 @@ async function showDashboard(user){
 
  await loadCategories();
  await loadArticles();
+ await loadEditorialTasks();
 }
 
 
@@ -695,7 +717,7 @@ async function showDashboard(user){
 function switchAdminView(id){
  document.querySelectorAll('.dashboard-view').forEach(v=>v.classList.toggle('active',v.id===id));
  document.querySelectorAll('.admin-nav [data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
- const names={overviewView:'نظرة عامة',articleEditorPanel:'محرر المقالات',articleListPanel:'إدارة الأخبار والمقالات',mediaLibraryPanel:'مكتبة الوسائط',editorialCalendarPanel:'تقويم النشر',categoriesPanel:'الأقسام والتصنيفات',reportsPanel:'التقارير التحريرية'};
+ const names={overviewView:'نظرة عامة',articleEditorPanel:'محرر المقالات',articleListPanel:'إدارة الأخبار والمقالات',mediaLibraryPanel:'مكتبة الوسائط',editorialCalendarPanel:'تقويم النشر',categoriesPanel:'الأقسام والتصنيفات',reportsPanel:'التقارير التحريرية',editorialTasksPanel:'مهام التحرير'};
  $('viewHeading').textContent=names[id]||'لوحة الإدارة';
  if(id==='articleEditorPanel') window.scrollTo({top:0,behavior:'smooth'});
  if(id==='editorialCalendarPanel') renderEditorialCalendar();
@@ -1246,6 +1268,44 @@ async function toggleArticleHistory(articleId,articleTitle,host,button){
   card.append(status);host.append(card);
  });
 }
+
+// إدارة المهام التحريرية المشتركة
+let editorialTasksAvailable=false;
+const taskStatusLabels={pending:'قيد التنفيذ',done:'مكتملة'};
+async function loadEditorialTasks(){
+ const host=$('editorialTasksList');if(!host)return;
+ host.textContent='جارٍ تحميل المهام...';
+ const {data,error}=await db.from('alamry_editorial_tasks').select('*').order('created_at',{ascending:false}).limit(200);
+ if(error){editorialTasksAvailable=false;host.textContent='تعذر تحميل المهام. نفّذ ملف supabase-editorial-tasks.sql. التفاصيل: '+error.message;$('taskCountAll').textContent='—';$('taskCountPending').textContent='—';$('taskCountDone').textContent='—';return;}
+ editorialTasksAvailable=true;const tasks=data||[];
+ $('taskCountAll').textContent=tasks.length;$('taskCountPending').textContent=tasks.filter(t=>t.task_status!=='done').length;$('taskCountDone').textContent=tasks.filter(t=>t.task_status==='done').length;
+ const select=$('taskArticle'),previous=select.value;select.innerHTML='<option value="">بدون مقال محدد</option>';
+ (newsroomArticles||[]).forEach(a=>{const o=document.createElement('option');o.value=String(a.id);o.textContent=a.title||('مقال '+a.id);select.append(o);});select.value=previous;
+ host.innerHTML='';if(!tasks.length){host.textContent='لا توجد مهام مسجلة حتى الآن.';return;}
+ tasks.forEach(task=>{
+  const card=document.createElement('article');card.style.cssText='padding:13px;margin:9px 0;border:1px solid #e3ebe1;border-radius:11px;background:#fff';
+  const top=document.createElement('div');top.style.cssText='display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center';
+  const title=document.createElement('strong');title.textContent=task.title;title.style.cssText='font-size:14px;color:#173f1d';
+  const state=document.createElement('span');state.textContent=taskStatusLabels[task.task_status]||task.task_status;state.style.cssText='font-size:11px;font-weight:800;padding:5px 9px;border-radius:20px;background:'+(task.task_status==='done'?'#e8f3e8':'#fff4df')+';color:'+(task.task_status==='done'?'#175a22':'#795315');top.append(title,state);card.append(top);
+  const linked=(newsroomArticles||[]).find(a=>String(a.id)===String(task.article_id));
+  const meta=document.createElement('div');meta.style.cssText='font-size:12px;color:#687568;line-height:1.9;margin-top:7px';meta.textContent=[linked?'المقال: '+linked.title:'',task.assignee_email?'المسؤول: '+task.assignee_email:'',task.due_date?'الموعد النهائي: '+task.due_date:'',task.details||''].filter(Boolean).join(' • ')||'لا توجد تفاصيل إضافية';card.append(meta);
+  const actions=document.createElement('div');actions.className='actions';
+  const toggle=document.createElement('button');toggle.className=task.task_status==='done'?'secondary':'';toggle.type='button';toggle.textContent=task.task_status==='done'?'إعادة فتح المهمة':'تحديد كمكتملة';
+  toggle.onclick=async()=>{toggle.disabled=true;const next=task.task_status==='done'?'pending':'done';const {error:updateError}=await db.from('alamry_editorial_tasks').update({task_status:next}).eq('id',task.id);if(updateError){message('taskMessage','تعذر تحديث المهمة: '+updateError.message);toggle.disabled=false;return;}await loadEditorialTasks();};
+  const remove=document.createElement('button');remove.className='danger';remove.type='button';remove.textContent='حذف';remove.onclick=async()=>{if(!confirm('هل تريد حذف هذه المهمة نهائيًا؟'))return;remove.disabled=true;const {error:deleteError}=await db.from('alamry_editorial_tasks').delete().eq('id',task.id);if(deleteError){message('taskMessage','تعذر حذف المهمة: '+deleteError.message);remove.disabled=false;return;}message('taskMessage','تم حذف المهمة.');await loadEditorialTasks();};
+  actions.append(toggle,remove);card.append(actions);host.append(card);
+ });
+}
+$('editorialTaskForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(!editorialTasksAvailable){message('taskMessage','نفّذ ملف supabase-editorial-tasks.sql أولًا ثم حدّث المهام.');return;}
+ const title=$('taskTitle').value.trim();if(!title){message('taskMessage','اكتب عنوان المهمة.');return;}
+ const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user){message('taskMessage','انتهت جلسة الدخول؛ سجّل الدخول مجددًا.');return;}
+ const button=$('saveEditorialTask');button.disabled=true;button.textContent='جارٍ الحفظ...';
+ const payload={title,article_id:$('taskArticle').value||null,assignee_email:$('taskAssignee').value.trim()||null,due_date:$('taskDueDate').value||null,details:$('taskDetails').value.trim()||null,task_status:'pending',created_by:user.id};
+ const {error}=await db.from('alamry_editorial_tasks').insert(payload);button.disabled=false;button.textContent='حفظ المهمة';
+ if(error){message('taskMessage','تعذر حفظ المهمة: '+error.message);return;}$('editorialTaskForm').reset();message('taskMessage','تم حفظ المهمة بنجاح.');await loadEditorialTasks();
+});
+$('refreshEditorialTasks').addEventListener('click',loadEditorialTasks);
 
 async function loadArticles(){
  const box=$('articlesList');box.textContent='جارٍ تحميل المقالات...';
@@ -1816,6 +1876,7 @@ $('exportArticlesBtn').onclick=exportArticlesCsv;
 $('refreshBtn').onclick = async()=>{
  await loadCategories();
  await loadArticles();
+ await loadEditorialTasks();
 };
 
 /* استعادة جلسة الدخول عند فتح اللوحة */
