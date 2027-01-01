@@ -11,6 +11,10 @@ create table if not exists public.alamry_media_metadata (
   updated_at timestamptz not null default now()
 );
 
+-- Add category safely to existing installations as well.
+alter table public.alamry_media_metadata
+  add column if not exists category text not null default 'عام';
+
 alter table public.alamry_media_metadata enable row level security;
 
 drop policy if exists "Admins can read ALAMRY media metadata" on public.alamry_media_metadata;
