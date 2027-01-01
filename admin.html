@@ -708,7 +708,7 @@ $('addCategory').onclick = async()=>{
 /* المحرر البصري */
 function escapeRichText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function cleanRichHtml(html){
- const d=new DOMParser().parseFromString(String(html||''),'text/html'), allow=new Set(['P','DIV','BR','H2','H3','UL','OL','LI','BLOCKQUOTE','HR','STRONG','B','EM','I','U','A','IMG','FIGURE']);
+ const d=new DOMParser().parseFromString(String(html||''),'text/html'), allow=new Set(['P','DIV','BR','H2','H3','UL','OL','LI','BLOCKQUOTE','HR','STRONG','B','EM','I','U','A','IMG','FIGURE','SPAN','FONT']);
  const walk=n=>[...n.childNodes].forEach(c=>{
   if(c.nodeType!==1){if(c.nodeType!==3)c.remove();return;}
   if(!allow.has(c.tagName)){const f=document.createDocumentFragment();while(c.firstChild)f.append(c.firstChild);c.replaceWith(f);return;}
