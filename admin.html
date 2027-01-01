@@ -618,6 +618,7 @@ function setSelectedArticleImage(url,title){
  const label=document.createElement('span');label.textContent='الصورة الرئيسية المختارة من المكتبة'+(title?' — '+title:'');
  const clear=document.createElement('button');clear.type='button';clear.className='secondary';clear.textContent='إلغاء الاختيار';clear.addEventListener('click',()=>setSelectedArticleImage('',''));
  box.append(img,label,clear);
+ updateArticleQuality();
 }
 $('image').addEventListener('change',()=>{if($('image').files?.[0])setSelectedArticleImage('','');});
 function renderMediaLibrary(rows){
@@ -1079,7 +1080,7 @@ function updateWritingStats(){
 }
 
 function updateArticleQuality(){
- const title=$('title').value.trim(),excerpt=$('excerpt').value.trim(),html=$('richEditor').innerHTML||'',hasImage=!!$('image').files?.[0]||!!$('articleId').value,hasHeading=/<h[23][ >]/i.test(html),words=html.replace(/<[^>]*>/g,' ').trim().split(/\s+/).filter(Boolean).length;
+ const title=$('title').value.trim(),excerpt=$('excerpt').value.trim(),html=$('richEditor').innerHTML||'',hasImage=!!$('image').files?.[0]||!!$('selectedImageUrl').value.trim()||!!$('articleId').value,hasHeading=/<h[23][ >]/i.test(html),words=html.replace(/<[^>]*>/g,' ').trim().split(/\s+/).filter(Boolean).length;
  const checks=[
   [title.length>=25&&title.length<=90,'عنوان مناسب الطول (25–90 حرفًا)',title.length>0],
   [excerpt.length>=70&&excerpt.length<=180,'ملخص واضح (70–180 حرفًا)',excerpt.length>0],
