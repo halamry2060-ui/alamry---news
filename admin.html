@@ -408,91 +408,119 @@ async function loadArticles(){
  });
 }
 
-/* حفظ المقال */
+/* إنشاء رابط مختصر غير مكرر */
+async function makeUniqueSlug(value, currentId=''){
+ const base = slugify(value);
+ let candidate = base;
+ let counter = 2;
+ while(true){
+  let query = db.from('articles').select('id').eq('slug',candidate);
+  if(currentId) query = query.neq('id',Number(currentId));
+  const {data,error} = await query.maybeSingle();
+  if(error) throw error;
+  if(!data) return candidate;
+  candidate = base+'-'+counter++;
+  if(counter > 1000) throw new Error('تعذر إنشاء رابط مختصر فريد للمقال.');
+ }
+}
+
+/* حفظ المقال مع رفع الصورة والتحقق من كل خطوة */
 async function saveArticle(){
- const title = $('title').value.trim();
- const content = $('content').value.trim();
-
- if(!title || !content){
-  message('appMsg','أدخل عنوان المقال ونصه قبل الحفظ.');
-  return;
- }
-
- const {data:{user}} = await db.auth.getUser();
-
- if(!user){
-  message('appMsg','انتهت الجلسة. سجّل الدخول مجددًا.');
-  return;
- }
-
- let image_url = null;
- const file = $('image').files[0];
-
- if(file){
-  if(file.size > 5*1024*1024){
-   message('appMsg','حجم الصورة أكبر من 5 ميجابايت.');
+ const button = $('saveBtn');
+ const originalText = button.textContent;
+ button.disabled = true;
+ button.textContent = 'جارٍ الحفظ...';
+ try{
+  const title = $('title').value.trim();
+  const content = $('content').value.trim();
+  if(!title || !content){
+   message('appMsg','أدخل عنوان المقال ونصه قبل الحفظ.');
    return;
   }
 
-  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-   message('appMsg','نوع الصورة غير مدعوم.');
+  const {data:{user},error:userError} = await db.auth.getUser();
+  if(userError) throw userError;
+  if(!user){
+   message('appMsg','انتهت الجلسة. سجّل الدخول مجددًا.');
    return;
   }
 
-  const ext = file.name.split('.').pop().toLowerCase();
-  const path = user.id+'/'+Date.now()+'-'+
-   Math.random().toString(36).slice(2)+'.'+ext;
+  const file = $('image').files[0];
+  let image_url = null;
+  if(file){
+   const allowedTypes = ['image/jpeg','image/png','image/webp'];
+   if(!allowedTypes.includes(file.type)){
+    message('appMsg','نوع الصورة غير مدعوم. استخدم JPG أو PNG أو WebP.');
+    return;
+   }
+   if(file.size > 5*1024*1024){
+    message('appMsg','حجم الصورة أكبر من 5 ميجابايت.');
+    return;
+   }
 
-  const {error:upErr} = await db.storage
-   .from('article-images')
-   .upload(path,file,{
-    upsert:false,
-    contentType:file.type
-   });
+   const extension = ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];
+   const path = user.id+'/'+Date.now()+'-'+
+    Math.random().toString(36).slice(2,10)+'.'+extension;
 
-  if(upErr){
-   message('appMsg','فشل رفع الصورة: '+upErr.message);
-   return;
+   const {data:uploaded,error:uploadError} = await db.storage
+    .from('article-images')
+    .upload(path,file,{
+     upsert:false,
+     contentType:file.type,
+     cacheControl:'3600'
+    });
+
+   if(uploadError){
+    const detail = uploadError.message || 'خطأ غير معروف';
+    if(/bucket.*not found|not found/i.test(detail)){
+     throw new Error('مساحة تخزين الصور article-images غير موجودة. يلزم تنفيذ إعداد التخزين المرفق بالمشروع مرة واحدة.');
+    }
+    if(/row-level security|permission|not authorized/i.test(detail)){
+     throw new Error('تم رفض رفع الصورة بسبب صلاحيات التخزين. يلزم تطبيق سياسات التخزين المرفقة بالمشروع.');
+    }
+    throw new Error('فشل رفع الصورة: '+detail);
+   }
+
+   const publicResult = db.storage.from('article-images').getPublicUrl(uploaded.path);
+   image_url = publicResult?.data?.publicUrl;
+   if(!image_url) throw new Error('تم رفع الصورة لكن تعذر إنشاء رابط عرضها.');
   }
 
-  image_url = db.storage
-   .from('article-images')
-   .getPublicUrl(path).data.publicUrl;
+  const id = $('articleId').value;
+  const requestedSlug = $('slug').value.trim() || title;
+  const slug = await makeUniqueSlug(requestedSlug,id);
+
+  const payload = {
+   title,
+   slug,
+   excerpt:$('excerpt').value.trim(),
+   content,
+   category_id:$('category').value ? Number($('category').value) : null,
+   status:$('status').value,
+   author_id:user.id,
+   updated_at:new Date().toISOString(),
+   published_at:$('status').value==='published' ? new Date().toISOString() : null
+  };
+  if(image_url) payload.image_url = image_url;
+
+  const result = id
+   ? await db.from('articles').update(payload).eq('id',Number(id))
+   : await db.from('articles').insert(payload);
+
+  if(result.error) throw result.error;
+
+  message('appMsg',image_url
+   ? 'تم حفظ المقال والصورة بنجاح.'
+   : (id?'تم تحديث المقال بنجاح.':'تم حفظ المقال بنجاح.'));
+  clearForm();
+  await loadArticles();
+ }catch(error){
+  console.error('Article save/upload error:',error);
+  message('appMsg','لم يتم حفظ المقال: '+(error?.message || 'حدث خطأ غير متوقع.'));
+ }finally{
+  button.disabled = false;
+  button.textContent = originalText;
  }
-
- const slug = $('slug').value.trim() || slugify(title);
-
- const payload = {
-  title,
-  slug,
-  excerpt:$('excerpt').value.trim(),
-  content,
-  category_id:$('category').value
-   ? Number($('category').value) : null,
-  status:$('status').value,
-  author_id:user.id,
-  updated_at:new Date().toISOString(),
-  published_at:$('status').value==='published'
-   ? new Date().toISOString() : null
- };
-
- if(image_url) payload.image_url = image_url;
-
- const id = $('articleId').value;
-
- const result = id
-  ? await db.from('articles').update(payload).eq('id',Number(id))
-  : await db.from('articles').insert(payload);
-
- if(result.error){
-  message('appMsg','لم يتم حفظ المقال: '+result.error.message);
-  return;
- }
-
- message('appMsg',id?'تم تحديث المقال.':'تم حفظ المقال بنجاح.');
-
- clearForm();
- await loadArticles();
 }
 
 /* تعديل مقال */
