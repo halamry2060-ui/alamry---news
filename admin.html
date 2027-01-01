@@ -84,6 +84,7 @@ button.danger{background:#a52d2d}
 .article-preview hr{border:0;border-top:1px solid #dce6da;margin:20px 0}
 @media(max-width:650px){.editor-toolbar .tool-btn{flex:1 1 30%;padding:8px 5px;font-size:12px}.article-preview{padding:13px;font-size:14px}}
 
+.rich-editor-shell{border:1px solid #cfdccd;border-radius:13px;overflow:hidden;background:#fff}.rich-toolbar{display:flex;flex-wrap:wrap;gap:7px;padding:10px;background:#f1f6ef;border-bottom:1px solid #dce6da;align-items:center}.rich-toolbar button,.rich-toolbar select{width:auto;min-height:38px;padding:7px 11px;border:1px solid #d6e1d3;border-radius:8px;background:#fff;color:#17451b;font:700 12px Cairo;cursor:pointer}.rich-toolbar button:hover{background:#e2efdf}.rich-color-label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;margin:0}.rich-color-label input{width:38px;height:36px;padding:2px}.rich-editor{min-height:300px;padding:18px;outline:none;line-height:2;font-size:16px;overflow-wrap:anywhere}.rich-editor:empty:before{content:attr(data-placeholder);color:#899589}.rich-editor h2{color:#124116;border-right:4px solid #d4af37;padding-right:12px;font-size:22px}.rich-editor h3{color:#1b5e20;font-size:18px}.rich-editor blockquote{background:#faf8ef;border-right:4px solid #d4af37;padding:10px 14px;border-radius:8px}.rich-editor img,.article-preview img{max-width:100%;height:auto;border-radius:10px;display:block;margin:16px auto}.article-preview strong,.article-preview b{font-weight:800}.article-preview em,.article-preview i{font-style:italic}.article-preview u{text-decoration:underline}
 </style>
 </head>
 
@@ -185,37 +186,21 @@ button.danger{background:#a52d2d}
   <label>ملخص المقال</label>
   <textarea id="excerpt" style="min-height:85px"></textarea>
 
-  <label>نص المقال</label>
-  <textarea id="content" placeholder="اكتب المقال بهذا التنظيم:
-
-مقدمة المقال في فقرة مستقلة.
-
-## عنوان رئيسي
-اكتب الفقرة الخاصة بهذا العنوان.
-
-### عنوان فرعي
-اكتب التفاصيل هنا.
-
-- النقطة الأولى
-- النقطة الثانية
-
-1. الخطوة الأولى
-2. الخطوة الثانية
-
-> اقتباس أو تصريح مهم"></textarea>
-  <div class="editor-toolbar" role="toolbar" aria-label="أدوات تنسيق المقال">
-   <button type="button" class="tool-btn" data-format="h2">عنوان رئيسي</button>
-   <button type="button" class="tool-btn" data-format="h3">عنوان فرعي</button>
-   <button type="button" class="tool-btn" data-format="bullet">قائمة نقطية</button>
-   <button type="button" class="tool-btn" data-format="number">قائمة مرقمة</button>
-   <button type="button" class="tool-btn" data-format="quote">اقتباس</button>
-   <button type="button" class="tool-btn" data-format="hr">فاصل</button>
-   <button type="button" class="tool-btn secondary" data-format="paragraph">فقرة جديدة</button>
+  <label>محتوى المقال — محرر بصري</label>
+  <textarea id="content" class="hidden" aria-hidden="true"></textarea>
+  <div class="rich-editor-shell">
+   <div class="rich-toolbar" role="toolbar" aria-label="أدوات تحرير المقال">
+    <select id="richBlock" aria-label="نوع الفقرة"><option value="P">فقرة</option><option value="H2">عنوان رئيسي</option><option value="H3">عنوان فرعي</option><option value="BLOCKQUOTE">اقتباس</option></select>
+    <button type="button" data-command="bold"><b>عريض</b></button><button type="button" data-command="italic"><i>مائل</i></button><button type="button" data-command="underline"><u>تحته خط</u></button>
+    <button type="button" data-command="insertUnorderedList">قائمة نقطية</button><button type="button" data-command="insertOrderedList">قائمة مرقمة</button>
+    <button type="button" data-command="justifyRight">محاذاة لليمين</button><button type="button" data-command="justifyCenter">توسيط</button><button type="button" data-command="removeFormat">إزالة التنسيق</button>
+    <label class="rich-color-label">لون النص <input id="richColor" type="color" value="#1b5e20"></label>
+    <button type="button" id="insertArticleImage">إدراج صورة داخل المقال</button><input id="inlineArticleImage" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+   </div>
+   <div id="richEditor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="ابدأ كتابة مقالك هنا..."></div>
   </div>
-  <div class="preview-heading">معاينة مباشرة لشكل المقال</div>
-  <div id="articlePreview" class="article-preview" aria-live="polite">اكتب نص المقال لتظهر المعاينة هنا.</div>
-
-  <p class="muted">للتنسيق الاحترافي: اترك سطرًا فارغًا بين الفقرات، واكتب ## قبل العنوان الرئيسي، و### قبل العنوان الفرعي، واستخدم - للقوائم و1. للقوائم المرقمة. سيظهر المقال بعناوين خضراء ولمسات ذهبية تلقائيًا.</p>
+  <div class="preview-heading">معاينة مباشرة لشكل المقال</div><div id="articlePreview" class="article-preview" aria-live="polite">اكتب نص المقال لتظهر المعاينة هنا.</div>
+  <p class="muted">حدد النص ثم استخدم أدوات التنسيق. يمكنك إدراج الصور داخل المقال وستظهر للزائر في موضعها.</p>
 
   <label>صورة المقال</label>
   <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
@@ -615,7 +600,7 @@ async function editArticle(id){
  $('title').value = data.title;
  $('slug').value = data.slug;
  $('excerpt').value = data.excerpt || '';
- $('content').value = data.content || '';
+ loadRichEditor(data.content || '');
  $('category').value = data.category_id || '';
  $('status').value = data.status;
  $('image').value = '';
@@ -647,14 +632,14 @@ async function deleteArticle(id,title){
 function clearForm(){
  $('articleId').value = '';
 
- ['title','slug','excerpt','content','newCategory']
- .forEach(id=>$(id).value='');
+ ['title','slug','excerpt','content','newCategory'].forEach(id=>$(id).value='');
+ $('richEditor').innerHTML='';$('inlineArticleImage').value='';
 
  $('category').value = '';
  $('status').value = 'draft';
  $('image').value = '';
  $('formTitle').textContent = 'إضافة مقال جديد';
- updateArticlePreview();
+ syncRichEditor();
 }
 
 /* تسجيل الدخول */
@@ -720,59 +705,42 @@ $('addCategory').onclick = async()=>{
 };
 
 
-/* محرر بصري ومعاينة فورية للمقال */
-function escapePreviewText(value){
- return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+/* المحرر البصري */
+function escapeRichText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function cleanRichHtml(html){
+ const d=new DOMParser().parseFromString(String(html||''),'text/html'), allow=new Set(['P','DIV','BR','H2','H3','UL','OL','LI','BLOCKQUOTE','HR','STRONG','B','EM','I','U','A','IMG','FIGURE']);
+ const walk=n=>[...n.childNodes].forEach(c=>{
+  if(c.nodeType!==1){if(c.nodeType!==3)c.remove();return;}
+  if(!allow.has(c.tagName)){const f=document.createDocumentFragment();while(c.firstChild)f.append(c.firstChild);c.replaceWith(f);return;}
+  [...c.attributes].forEach(x=>{if(!((c.tagName==='A'&&x.name==='href')||(c.tagName==='IMG'&&['src','alt','title'].includes(x.name))))c.removeAttribute(x.name);});
+  if(c.tagName==='A'&&!/^https:\/\//i.test(c.getAttribute('href')||''))c.removeAttribute('href');
+  if(c.tagName==='IMG'&&!/^https:\/\//i.test(c.getAttribute('src')||''))c.remove();
+  walk(c);
+ });walk(d.body);return d.body.innerHTML;
 }
-function articleTextToPreview(value){
- const lines=String(value??'').replace(/\r/g,'').split('\n');
- const out=[]; let para=[]; let list=null;
- const flush=()=>{if(para.length){out.push('<p>'+escapePreviewText(para.join(' ').trim())+'</p>');para=[];}};
- const close=()=>{if(list){out.push('</'+list+'>');list=null;}};
- for(const raw of lines){
-  const line=raw.trim();
-  if(!line){flush();close();continue;}
-  if(/^---+$/.test(line)){flush();close();out.push('<hr>');continue;}
-  if(/^##\s+/.test(line)){flush();close();out.push('<h2>'+escapePreviewText(line.replace(/^##\s+/,''))+'</h2>');continue;}
-  if(/^###\s+/.test(line)||/^#\s+/.test(line)){flush();close();out.push('<h3>'+escapePreviewText(line.replace(/^#{1,3}\s+/,''))+'</h3>');continue;}
-  if(/^>\s?/.test(line)){flush();close();out.push('<blockquote>'+escapePreviewText(line.replace(/^>\s?/,''))+'</blockquote>');continue;}
-  const bullet=/^[-*•]\s+/.test(line), numbered=/^\d+[.)،-]\s+/.test(line);
-  if(bullet||numbered){flush();const next=numbered?'ol':'ul';if(list!==next){close();out.push('<'+next+'>');list=next;}out.push('<li>'+escapePreviewText(line.replace(bullet?/^[-*•]\s+/:/^\d+[.)،-]\s+/,''))+'</li>');continue;}
-  close();para.push(line);
- }
- flush();close();return out.join('');
+function markdownEditor(v){
+ const lines=String(v||'').replace(/\r/g,'').split('\n'),out=[];let p=[],list='';
+ const flush=()=>{if(p.length){out.push('<p>'+p.map(escapeRichText).join(' ')+'</p>');p=[];}},close=()=>{if(list){out.push('</'+list+'>');list='';}};
+ for(const raw of lines){const x=raw.trim();if(!x){flush();close();continue;}if(/^---+$/.test(x)){flush();close();out.push('<hr>');continue;}if(/^##\s+/.test(x)){flush();close();out.push('<h2>'+escapeRichText(x.replace(/^##\s+/,''))+'</h2>');continue;}if(/^#{1,3}\s+/.test(x)){flush();close();out.push('<h3>'+escapeRichText(x.replace(/^#{1,3}\s+/,''))+'</h3>');continue;}if(/^>\s?/.test(x)){flush();close();out.push('<blockquote>'+escapeRichText(x.replace(/^>\s?/,''))+'</blockquote>');continue;}const b=/^[-*•]\s+/.test(x),n=/^\d+[.)،-]\s+/.test(x);if(b||n){flush();const t=n?'ol':'ul';if(list!==t){close();out.push('<'+t+'>');list=t;}out.push('<li>'+escapeRichText(x.replace(b?/^[-*•]\s+/:/^\d+[.)،-]\s+/,''))+'</li>');continue;}close();p.push(x);}flush();close();return out.join('');
 }
-function updateArticlePreview(){
- const preview=$('articlePreview');
- if(!preview)return;
- const summary=$('excerpt').value.trim();
- const body=articleTextToPreview($('content').value);
- preview.innerHTML=(summary?'<div class="preview-lead">'+escapePreviewText(summary)+'</div>':'')+(body||'اكتب نص المقال لتظهر المعاينة هنا.');
-}
-function insertArticleFormat(format){
- const field=$('content');field.focus();
- const start=field.selectionStart,end=field.selectionEnd;
- const value=field.value;
- if(format==='hr'||format==='paragraph'){
-  const addition=format==='hr'?'\\n---\\n':'\\n\\n';
-  field.setRangeText(addition,start,end,'end');
- }else{
-  const lineStart=value.lastIndexOf('\\n',Math.max(0,start-1))+1;
-  const prefixes={h2:'## ',h3:'### ',bullet:'- ',number:'1. ',quote:'> '};
-  const prefix=prefixes[format];if(!prefix)return;
-  const lineEnd=value.indexOf('\\n',start);const endLine=lineEnd<0?value.length:lineEnd;
-  const current=value.slice(lineStart,endLine);
-  if(!current.startsWith(prefix))field.setRangeText(prefix,lineStart,lineStart,'end');
- }
- field.dispatchEvent(new Event('input',{bubbles:true}));
- field.focus();
-}
-document.querySelectorAll('[data-format]').forEach(button=>{
- button.addEventListener('click',()=>insertArticleFormat(button.dataset.format));
+function syncRichEditor(){$('content').value=cleanRichHtml($('richEditor').innerHTML);updateArticlePreview();}
+function updateArticlePreview(){const p=$('articlePreview');if(!p)return;const summary=$('excerpt').value.trim();p.innerHTML=(summary?'<div class="preview-lead">'+escapeRichText(summary)+'</div>':'')+(cleanRichHtml($('richEditor').innerHTML)||'اكتب نص المقال لتظهر المعاينة هنا.');}
+function loadRichEditor(v){const x=String(v||''),isHtml=/<(p|div|h2|h3|ul|ol|li|blockquote|img|figure|strong|b|em|i|u|hr)\b/i.test(x);$('richEditor').innerHTML=isHtml?cleanRichHtml(x):markdownEditor(x);syncRichEditor();}
+document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>{$('richEditor').focus();document.execCommand(b.dataset.command,false,null);syncRichEditor();}));
+$('richBlock').addEventListener('change',e=>{$('richEditor').focus();document.execCommand('formatBlock',false,e.target.value);syncRichEditor();});
+$('richColor').addEventListener('input',e=>{$('richEditor').focus();document.execCommand('foreColor',false,e.target.value);syncRichEditor();});
+$('richEditor').addEventListener('input',syncRichEditor);$('excerpt').addEventListener('input',updateArticlePreview);
+$('insertArticleImage').addEventListener('click',()=>$('inlineArticleImage').click());
+$('inlineArticleImage').addEventListener('change',async e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5*1024*1024){message('appMsg','اختر صورة JPG أو PNG أو WebP لا تتجاوز 5 ميجابايت.');e.target.value='';return;}
+ try{const {data:{user},error}=await db.auth.getUser();if(error)throw error;if(!user)throw Error('انتهت جلسة الدخول.');
+ message('appMsg','جارٍ رفع الصورة داخل المقال...');const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[f.type],path=user.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'.'+ext;
+ const {data,error:up}=await db.storage.from('article-images').upload(path,f,{upsert:false,contentType:f.type,cacheControl:'3600'});if(up)throw up;
+ const url=db.storage.from('article-images').getPublicUrl(data.path)?.data?.publicUrl;if(!url)throw Error('تعذر إنشاء رابط الصورة.');
+ $('richEditor').focus();document.execCommand('insertHTML',false,'<p><img src="'+url+'" alt="صورة داخل المقال"></p><p><br></p>');syncRichEditor();message('appMsg','تم إدراج الصورة داخل المقال.');
+ }catch(err){message('appMsg','تعذر إدراج الصورة: '+err.message);}finally{e.target.value='';}
 });
-$('content').addEventListener('input',updateArticlePreview);
-$('excerpt').addEventListener('input',updateArticlePreview);
-
 /* الأزرار */
 $('saveBtn').onclick = saveArticle;
 $('clearBtn').onclick = clearForm;
