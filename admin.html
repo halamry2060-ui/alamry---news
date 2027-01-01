@@ -89,6 +89,12 @@ button.danger{background:#a52d2d}
 .rich-toolbar .editor-template-btn[data-editor-template="important"]{background:#fff5d8;color:#77570b;border-color:#e5c76b}
 .toolbar-separator{width:1px;height:30px;background:#ccd9c9;margin:0 3px}
 .editor-help{margin:10px 0 14px;padding:11px 14px;background:#f5f8f2;border-right:4px solid #D4AF37;border-radius:8px;color:#536052;font-size:13px;line-height:1.9}
+.editorial-assistant{margin:18px 0;padding:17px;border:1px solid #dce7d8;border-radius:13px;background:linear-gradient(135deg,#f7faf5,#fff)}
+.editorial-assistant h3{margin:0 0 7px;color:#124116;font-size:18px;font-weight:900}
+.editorial-assistant p{margin:0 0 12px;color:#58665a;font-size:13px;line-height:1.9}
+.editorial-assistant .assistant-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.editorial-assistant textarea{width:100%;min-height:170px;padding:12px;border:1px solid #d4dfd1;border-radius:9px;background:#fff;direction:rtl;line-height:1.8;font-size:13px}
+
 .rich-editor h2{font-size:25px;font-weight:900;color:#124116;background:#f0f6ed;border-right:5px solid #D4AF37;padding:10px 14px;margin:22px 0 12px;border-radius:8px 0 0 8px}
 .rich-editor h3{font-size:21px;font-weight:900;color:#176126;border-right:4px solid #1B5E20;padding:6px 12px;margin:18px 0 10px}
 .rich-editor blockquote{background:#fbf7e9;border-right:5px solid #D4AF37;border-radius:9px;padding:13px 16px;margin:15px 0;color:#66551f;font-weight:700}
@@ -332,6 +338,16 @@ body{background:#f2f5f1}
   </div>
   <div class="editorial-check"><h3>مراجعة جودة المادة قبل النشر</h3><ul id="qualityChecklist"><li>أدخل عنوانًا واضحًا ومحددًا.</li><li>أضف ملخصًا موجزًا للقارئ.</li><li>أضف صورة رئيسية مناسبة.</li><li>نظّم المحتوى بعناوين فرعية وفقرات.</li></ul><div id="articleQuality">قائمة المراجعة ستتحدث أثناء الكتابة.</div></div>
   <div class="preview-heading">معاينة مباشرة لشكل المقال</div><div id="articlePreview" class="article-preview" aria-live="polite">اكتب نص المقال لتظهر المعاينة هنا.</div>
+  <section class="editorial-assistant" aria-labelledby="assistantHeading">
+   <h3 id="assistantHeading">مساعد المراجعة والتحرير الذكي</h3>
+   <p>جهّز طلبًا احترافيًا لمراجعة المقال باستخدام ChatGPT. لن يُرسل محتوى المقال تلقائيًا؛ أنت من يقرر نسخه وإرساله.</p>
+   <div class="assistant-actions">
+    <button type="button" id="prepareReviewPrompt">إعداد طلب المراجعة</button>
+    <button type="button" class="secondary" id="copyReviewPrompt">نسخ الطلب</button>
+   </div>
+   <textarea id="reviewPrompt" rows="8" readonly placeholder="اضغط «إعداد طلب المراجعة» لتجهيز تعليمات مراجعة المقال هنا."></textarea>
+   <div id="assistantStatus" class="muted" aria-live="polite">المراجعة تشمل العنوان، المقدمة، تنظيم المحاور، اللغة، التكرار، الخاتمة، والملخص.</div>
+  </section>
   <p class="muted">حدد النص ثم استخدم أدوات التنسيق. يمكنك إدراج الصور داخل المقال وستظهر للزائر في موضعها.</p>
 
   <label>صورة المقال</label>
@@ -1021,7 +1037,22 @@ $('richBlock').addEventListener('change',e=>{restoreRichSelection();document.exe
 $('richColor').addEventListener('mousedown',saveRichSelection);
 $('richColor').addEventListener('input',e=>{restoreRichSelection();document.execCommand('foreColor',false,e.target.value);saveRichSelection();syncRichEditor();});
 $('insertArticleLink').addEventListener('click',()=>{restoreRichSelection();const url=prompt('أدخل رابطًا يبدأ بـ https://');if(!url)return;if(!url.toLowerCase().startsWith('https://')){message('appMsg','يجب أن يبدأ الرابط بـ https://');return;}document.execCommand('createLink',false,url);saveRichSelection();syncRichEditor();});
-$('richEditor').addEventListener('input',()=>{syncRichEditor();updateArticleQuality();});$('excerpt').addEventListener('input',()=>{updateArticlePreview();updateArticleQuality();});$('title').addEventListener('input',()=>{updateArticleQuality();updateEditorialMetaPreview();});$('slug').addEventListener('input',updateEditorialMetaPreview);$('image').addEventListener('change',updateArticleQuality);
+$('richEditor').addEventListener('input',()=>{syncRichEditor();updateArticleQuality();});
+function buildEditorialReviewPrompt(){
+ const title=$('title').value.trim(),summary=$('excerpt').value.trim(),content=$('richEditor').innerText.trim();
+ if(!title||!content){$('assistantStatus').textContent='أدخل عنوان المقال ومحتواه أولًا.';return;}
+ const prompt='تصرّف كمحرر صحفي متخصص في الإعلام الزراعي المصري والعربي. راجع المقال التالي مراجعة مهنية دون اختلاق معلومات أو أرقام أو مصادر.\n\nالمطلوب:\n1) تقييم العنوان واقتراح 3 عناوين جذابة ودقيقة.\n2) تحسين المقدمة والملخص مع الحفاظ على المعنى.\n3) تنظيم المحتوى إلى عناوين رئيسية وفرعية واضحة.\n4) تصحيح اللغة والنحو وعلامات الترقيم وإزالة التكرار والحشو.\n5) إبراز المعلومات والتوصيات المهمة، والتنبيه إلى أي ادعاء يحتاج مصدرًا أو تحققًا.\n6) كتابة خاتمة مناسبة.\n7) تقديم النسخة المحررة كاملة، مع عدم تغيير الحقائق أو إضافة معلومات غير موجودة.\n\nعنوان المقال: '+title+'\n\nالملخص الحالي: '+(summary||'غير متوفر')+'\n\nنص المقال:\n'+content;
+ $('reviewPrompt').value=prompt;
+ $('assistantStatus').textContent='تم إعداد طلب المراجعة. راجعه ثم اضغط «نسخ الطلب» وأرسله في محادثة ChatGPT؛ لن يتم تعديل المقال أو إرساله تلقائيًا.';
+}
+async function copyEditorialReviewPrompt(){
+ const field=$('reviewPrompt');if(!field.value.trim()){buildEditorialReviewPrompt();if(!field.value.trim())return;}
+ try{await navigator.clipboard.writeText(field.value);$('assistantStatus').textContent='تم نسخ طلب المراجعة. يمكنك لصقه في محادثة ChatGPT.';}
+ catch(e){field.focus();field.select();const ok=document.execCommand('copy');$('assistantStatus').textContent=ok?'تم نسخ الطلب.':'تعذر النسخ تلقائيًا؛ حدّد النص وانسخه يدويًا.';}
+}
+$('prepareReviewPrompt').addEventListener('click',buildEditorialReviewPrompt);
+$('copyReviewPrompt').addEventListener('click',copyEditorialReviewPrompt);
+$('excerpt').addEventListener('input',()=>{updateArticlePreview();updateArticleQuality();});$('title').addEventListener('input',()=>{updateArticleQuality();updateEditorialMetaPreview();});$('slug').addEventListener('input',updateEditorialMetaPreview);$('image').addEventListener('change',updateArticleQuality);
 $('insertArticleImage').addEventListener('click',()=>$('inlineArticleImage').click());
 $('inlineArticleImage').addEventListener('change',async e=>{
  const f=e.target.files?.[0];if(!f)return;
