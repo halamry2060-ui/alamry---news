@@ -1019,28 +1019,28 @@ async function copyArticleLink() {
     }
     function renderArticleContent(value) {
       const source=String(value??'');
-      if (/<(p|div|h2|h3|ul|ol|li|blockquote|img|figure|strong|b|em|i|u|hr)\\b/i.test(source)) {
+      if (/<(p|div|h2|h3|ul|ol|li|blockquote|img|figure|strong|b|em|i|u|hr)\b/i.test(source)) {
         const doc=new DOMParser().parseFromString(source,'text/html');
         const allowed=new Set(['P','DIV','BR','H2','H3','UL','OL','LI','BLOCKQUOTE','HR','STRONG','B','EM','I','U','A','IMG','FIGURE','SPAN','FONT']);
         const clean=node=>[...node.childNodes].forEach(child=>{
           if(child.nodeType!==1){if(child.nodeType!==3)child.remove();return;}
           if(!allowed.has(child.tagName)){const f=document.createDocumentFragment();while(child.firstChild)f.append(child.firstChild);child.replaceWith(f);return;}
           [...child.attributes].forEach(attr=>{if(!((child.tagName==='A'&&attr.name==='href')||(child.tagName==='IMG'&&['src','alt','title'].includes(attr.name))))child.removeAttribute(attr.name);});
-          if(child.tagName==='SPAN'){const color=(child.getAttribute('style')||'').match(/color\\s*:\\s*(#[0-9a-f]{3,8})/i);child.removeAttribute('style');if(color)child.setAttribute('style','color:'+color[1]);}
+          if(child.tagName==='SPAN'){const color=(child.getAttribute('style')||'').match(/color\s*:\s*(#[0-9a-f]{3,8})/i);child.removeAttribute('style');if(color)child.setAttribute('style','color:'+color[1]);}
           if(child.tagName==='FONT'){const color=child.getAttribute('color'),span=document.createElement('span');if(/^#[0-9a-f]{3,8}$/i.test(color||''))span.style.color=color;while(child.firstChild)span.append(child.firstChild);child.replaceWith(span);return;}
           if(child.tagName==='A'&&!String(child.getAttribute('href')||'').toLowerCase().startsWith('https://'))child.removeAttribute('href');
           if(child.tagName==='IMG'&&!String(child.getAttribute('src')||'').toLowerCase().startsWith('https://'))child.remove();
           clean(child);
         });clean(doc.body);return doc.body.innerHTML;
       }
-      const lines=source.replace(/\\r/g,'').split('\\n'),output=[];let paragraph=[],listType=null;
+      const lines=source.replace(/\r/g,'').split('\n'),output=[];let paragraph=[],listType=null;
       const flush=()=>{if(paragraph.length){const t=paragraph.join(' ').trim();if(t)output.push('<p class="article-paragraph">'+escapeArticleHtml(t)+'</p>');paragraph=[];}};
       const close=()=>{if(listType){output.push('</'+listType+'>');listType=null;}};
       for(const raw of lines){const line=raw.trim();if(!line){flush();close();continue;}if(/^---+$/.test(line)){flush();close();output.push('<hr>');continue;}
-       if(/^##\\s+/.test(line)||/^عنوان رئيسي\\s*[:：]/.test(line)){flush();close();output.push('<h2>'+escapeArticleHtml(line.replace(/^##\\s+|^عنوان رئيسي\\s*[:：]\\s*/,''))+'</h2>');continue;}
-       if(/^#{1,3}\\s+/.test(line)||/^عنوان فرعي\\s*[:：]/.test(line)){flush();close();output.push('<h3>'+escapeArticleHtml(line.replace(/^#{1,3}\\s+|^عنوان فرعي\\s*[:：]\\s*/,''))+'</h3>');continue;}
-       if(/^>\\s?/.test(line)){flush();close();output.push('<blockquote>'+escapeArticleHtml(line.replace(/^>\\s?/,''))+'</blockquote>');continue;}
-       const bullet=/^[-*•]\\s+/.test(line),numbered=/^\\d+[.)،-]\\s+/.test(line);if(bullet||numbered){flush();const next=numbered?'ol':'ul';if(listType!==next){close();output.push('<'+next+'>');listType=next;}output.push('<li>'+escapeArticleHtml(line.replace(bullet?/^[-*•]\\s+/:/^\\d+[.)،-]\\s+/,''))+'</li>');continue;}close();paragraph.push(line);
+       if(/^##\s+/.test(line)||/^عنوان رئيسي\s*[:：]/.test(line)){flush();close();output.push('<h2>'+escapeArticleHtml(line.replace(/^##\s+|^عنوان رئيسي\s*[:：]\s*/,''))+'</h2>');continue;}
+       if(/^#{1,3}\s+/.test(line)||/^عنوان فرعي\s*[:：]/.test(line)){flush();close();output.push('<h3>'+escapeArticleHtml(line.replace(/^#{1,3}\s+|^عنوان فرعي\s*[:：]\s*/,''))+'</h3>');continue;}
+       if(/^>\s?/.test(line)){flush();close();output.push('<blockquote>'+escapeArticleHtml(line.replace(/^>\s?/,''))+'</blockquote>');continue;}
+       const bullet=/^[-*•]\s+/.test(line),numbered=/^\d+[.)،-]\s+/.test(line);if(bullet||numbered){flush();const next=numbered?'ol':'ul';if(listType!==next){close();output.push('<'+next+'>');listType=next;}output.push('<li>'+escapeArticleHtml(line.replace(bullet?/^[-*•]\s+/:/^\d+[.)،-]\s+/,''))+'</li>');continue;}close();paragraph.push(line);
       }flush();close();return output.join('');
     }
 
