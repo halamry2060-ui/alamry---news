@@ -84,7 +84,16 @@ button.danger{background:#a52d2d}
 .article-preview hr{border:0;border-top:1px solid #dce6da;margin:20px 0}
 @media(max-width:650px){.editor-toolbar .tool-btn{flex:1 1 30%;padding:8px 5px;font-size:12px}.article-preview{padding:13px;font-size:14px}}
 
-.rich-editor-shell{border:1px solid #cfdccd;border-radius:13px;overflow:hidden;background:#fff}.rich-toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:7px;padding:10px;background:#f1f6ef;border-bottom:1px solid #dce6da;align-items:center}.rich-toolbar button,.rich-toolbar select{width:auto;min-height:38px;padding:7px 11px;border:1px solid #d6e1d3;border-radius:8px;background:#fff;color:#17451b;font:700 12px Cairo;cursor:pointer}.rich-toolbar button:hover{background:#e2efdf}.rich-color-label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;margin:0}.rich-color-label input{width:38px;height:36px;padding:2px}.rich-editor{min-height:360px;padding:22px;direction:rtl;text-align:right;caret-color:#1b5e20;outline:none;line-height:2;font-size:16px;overflow-wrap:anywhere}.rich-editor:empty:before{content:attr(data-placeholder);color:#899589}.rich-editor p{margin:0 0 14px}.rich-editor h2{margin:24px 0 12px;color:#124116;border-right:4px solid #d4af37;padding-right:12px;font-size:22px}.rich-editor h3{margin:20px 0 10px;color:#1b5e20;font-size:18px}.rich-editor blockquote{background:#faf8ef;border-right:4px solid #d4af37;padding:10px 14px;border-radius:8px}.rich-editor img,.article-preview img{max-width:100%;height:auto;border-radius:10px;display:block;margin:16px auto}.article-preview{direction:rtl;text-align:right;line-height:2.05;overflow-wrap:anywhere}.article-preview p{margin:0 0 16px}.article-preview h2{margin:26px 0 13px;color:#124116;border-right:4px solid #d4af37;padding:5px 12px;font-size:22px}.article-preview h3{margin:20px 0 10px;color:#1b5e20;font-size:18px}.article-preview strong,.article-preview b{font-weight:800}.article-preview em,.article-preview i{font-style:italic}.article-preview u{text-decoration:underline}
+.rich-editor-shell{border:1px solid #cfdccd;border-radius:13px;overflow:hidden;background:#fff}.rich-toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:7px;padding:10px;background:#f1f6ef;border-bottom:1px solid #dce6da;align-items:center}
+.rich-toolbar .editor-template-btn{background:#174c20;color:#fff;font-weight:800;border:1px solid #174c20}
+.rich-toolbar .editor-template-btn[data-editor-template="important"]{background:#fff5d8;color:#77570b;border-color:#e5c76b}
+.toolbar-separator{width:1px;height:30px;background:#ccd9c9;margin:0 3px}
+.editor-help{margin:10px 0 14px;padding:11px 14px;background:#f5f8f2;border-right:4px solid #D4AF37;border-radius:8px;color:#536052;font-size:13px;line-height:1.9}
+.rich-editor h2{font-size:25px;font-weight:900;color:#124116;background:#f0f6ed;border-right:5px solid #D4AF37;padding:10px 14px;margin:22px 0 12px;border-radius:8px 0 0 8px}
+.rich-editor h3{font-size:21px;font-weight:900;color:#176126;border-right:4px solid #1B5E20;padding:6px 12px;margin:18px 0 10px}
+.rich-editor blockquote{background:#fbf7e9;border-right:5px solid #D4AF37;border-radius:9px;padding:13px 16px;margin:15px 0;color:#66551f;font-weight:700}
+@media(max-width:650px){.rich-toolbar .editor-template-btn{flex:1 1 40%}.toolbar-separator{display:none}.rich-editor h2{font-size:21px}.rich-editor h3{font-size:18px}}
+.rich-toolbar button,.rich-toolbar select{width:auto;min-height:38px;padding:7px 11px;border:1px solid #d6e1d3;border-radius:8px;background:#fff;color:#17451b;font:700 12px Cairo;cursor:pointer}.rich-toolbar button:hover{background:#e2efdf}.rich-color-label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;margin:0}.rich-color-label input{width:38px;height:36px;padding:2px}.rich-editor{min-height:360px;padding:22px;direction:rtl;text-align:right;caret-color:#1b5e20;outline:none;line-height:2;font-size:16px;overflow-wrap:anywhere}.rich-editor:empty:before{content:attr(data-placeholder);color:#899589}.rich-editor p{margin:0 0 14px}.rich-editor h2{margin:24px 0 12px;color:#124116;border-right:4px solid #d4af37;padding-right:12px;font-size:22px}.rich-editor h3{margin:20px 0 10px;color:#1b5e20;font-size:18px}.rich-editor blockquote{background:#faf8ef;border-right:4px solid #d4af37;padding:10px 14px;border-radius:8px}.rich-editor img,.article-preview img{max-width:100%;height:auto;border-radius:10px;display:block;margin:16px auto}.article-preview{direction:rtl;text-align:right;line-height:2.05;overflow-wrap:anywhere}.article-preview p{margin:0 0 16px}.article-preview h2{margin:26px 0 13px;color:#124116;border-right:4px solid #d4af37;padding:5px 12px;font-size:22px}.article-preview h3{margin:20px 0 10px;color:#1b5e20;font-size:18px}.article-preview strong,.article-preview b{font-weight:800}.article-preview em,.article-preview i{font-style:italic}.article-preview u{text-decoration:underline}
 
 /* Professional newsroom dashboard */
 :root{--navy:#14251a;--line:#e3ebe1;--muted:#718071}
@@ -312,7 +321,12 @@ body{background:#f2f5f1}
     <button type="button" data-command="removeFormat" title="إزالة تنسيق النص المحدد">مسح التنسيق</button>
     <label class="rich-color-label">لون النص <input id="richColor" type="color" value="#1b5e20"></label>
     <button type="button" id="insertArticleImage">إدراج صورة داخل المقال</button><input id="inlineArticleImage" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <span class="toolbar-separator" aria-hidden="true"></span>
+    <button type="button" class="editor-template-btn" data-editor-template="section">＋ قسم جديد</button>
+    <button type="button" class="editor-template-btn" data-editor-template="subsection">＋ عنوان فرعي</button>
+    <button type="button" class="editor-template-btn" data-editor-template="important">★ معلومة مهمة</button>
    </div>
+   <div class="editor-help"><strong>طريقة التنسيق:</strong> اختر «عنوان رئيسي» للأفكار الأساسية، و«عنوان فرعي» للتفاصيل، واستخدم «معلومة مهمة» لإبراز الأرقام أو التوصيات. حدّد النص أولًا إذا أردت تغيير تنسيقه.</div>
    <div id="richEditor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="ابدأ كتابة مقالك هنا..."></div>
   </div>
   <div class="editorial-check"><h3>مراجعة جودة المادة قبل النشر</h3><ul id="qualityChecklist"><li>أدخل عنوانًا واضحًا ومحددًا.</li><li>أضف ملخصًا موجزًا للقارئ.</li><li>أضف صورة رئيسية مناسبة.</li><li>نظّم المحتوى بعناوين فرعية وفقرات.</li></ul><div id="articleQuality">قائمة المراجعة ستتحدث أثناء الكتابة.</div></div>
@@ -991,6 +1005,16 @@ $('richEditor').addEventListener('mouseup',saveRichSelection);
 $('richEditor').addEventListener('touchend',()=>setTimeout(saveRichSelection,0));
 document.addEventListener('selectionchange',saveRichSelection);
 document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>{restoreRichSelection();document.execCommand(b.dataset.command,false,null);saveRichSelection();syncRichEditor();}));
+document.querySelectorAll('[data-editor-template]').forEach(b=>b.addEventListener('click',()=>{
+ restoreRichSelection();
+ const templates={
+  section:'<h2>اكتب العنوان الرئيسي هنا</h2><p>اكتب شرح الفكرة الأساسية في هذه الفقرة...</p>',
+  subsection:'<h3>اكتب العنوان الفرعي هنا</h3><p>أضف التفاصيل والمعلومات المرتبطة بهذا العنوان...</p>',
+  important:'<blockquote><strong>معلومة مهمة:</strong> اكتب هنا رقمًا أو توصية أو نتيجة تستحق إبرازها للقارئ.</blockquote><p><br></p>'
+ };
+ document.execCommand('insertHTML',false,templates[b.dataset.editorTemplate]);
+ saveRichSelection();syncRichEditor();updateArticleQuality();
+}));
 $('richBlock').addEventListener('change',e=>{restoreRichSelection();document.execCommand('formatBlock',false,e.target.value);saveRichSelection();syncRichEditor();});
 $('richColor').addEventListener('mousedown',saveRichSelection);
 $('richColor').addEventListener('input',e=>{restoreRichSelection();document.execCommand('foreColor',false,e.target.value);saveRichSelection();syncRichEditor();});
