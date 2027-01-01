@@ -1080,7 +1080,7 @@ function updateWritingStats(){
 }
 
 function updateArticleQuality(){
- const title=$('title').value.trim(),excerpt=$('excerpt').value.trim(),html=$('richEditor').innerHTML||'',hasImage=!!$('image').files?.[0]||!!$('selectedImageUrl').value.trim()||!!$('articleId').value,hasHeading=/<h[23][ >]/i.test(html),words=html.replace(/<[^>]*>/g,' ').trim().split(/\s+/).filter(Boolean).length;
+ const title=$('title').value.trim(),excerpt=$('excerpt').value.trim(),html=$('richEditor').innerHTML||'',hasImage=!!$('image').files?.[0]||!!$('selectedImageUrl').value.trim(),hasHeading=/<h[23][ >]/i.test(html),words=html.replace(/<[^>]*>/g,' ').trim().split(/\s+/).filter(Boolean).length;
  const checks=[
   [title.length>=25&&title.length<=90,'عنوان مناسب الطول (25–90 حرفًا)',title.length>0],
   [excerpt.length>=70&&excerpt.length<=180,'ملخص واضح (70–180 حرفًا)',excerpt.length>0],
