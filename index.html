@@ -1003,12 +1003,12 @@ async function copyArticleLink() {
       const source=String(value??'');
       if (/<(p|div|h2|h3|ul|ol|li|blockquote|img|figure|strong|b|em|i|u|hr)\\b/i.test(source)) {
         const doc=new DOMParser().parseFromString(source,'text/html');
-        const allowed=new Set(['P','DIV','BR','H2','H3','UL','OL','LI','BLOCKQUOTE','HR','STRONG','B','EM','I','U','A','IMG','FIGURE']);
+        const allowed=new Set(['P','DIV','BR','H2','H3','UL','OL','LI','BLOCKQUOTE','HR','STRONG','B','EM','I','U','A','IMG','FIGURE','SPAN','FONT']);
         const clean=node=>[...node.childNodes].forEach(child=>{
           if(child.nodeType!==1){if(child.nodeType!==3)child.remove();return;}
           if(!allowed.has(child.tagName)){const f=document.createDocumentFragment();while(child.firstChild)f.append(child.firstChild);child.replaceWith(f);return;}
           [...child.attributes].forEach(attr=>{if(!((child.tagName==='A'&&attr.name==='href')||(child.tagName==='IMG'&&['src','alt','title'].includes(attr.name))))child.removeAttribute(attr.name);});
-          if(child.tagName==='A'&&!/^https:\\/\\//i.test(child.getAttribute('href')||''))child.removeAttribute('href');
+          if(child.tagName==='SPAN'){const color=(child.getAttribute('style')||'').match(/color\\s*:\\s*(#[0-9a-f]{3,8})/i);child.removeAttribute('style');if(color)child.setAttribute('style','color:'+color[1]);}\n          if(child.tagName==='FONT'){const color=child.getAttribute('color'),span=document.createElement('span');if(/^#[0-9a-f]{3,8}$/i.test(color||''))span.style.color=color;while(child.firstChild)span.append(child.firstChild);child.replaceWith(span);return;}\n          if(child.tagName==='A'&&!/^https:\\/\\//i.test(child.getAttribute('href')||''))child.removeAttribute('href');
           if(child.tagName==='IMG'&&!/^https:\\/\\//i.test(child.getAttribute('src')||''))child.remove();
           clean(child);
         });clean(doc.body);return doc.body.innerHTML;
