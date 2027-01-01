@@ -1,7 +1,7 @@
 /**
  * ALAMRY NEWS — Dynamic Open Graph share endpoint
  *
- * Deploy as a Cloudflare Worker, then share:
+
  * https://YOUR-WORKER.workers.dev/share/ARTICLE_ID
  *
  * Required Worker variables:
