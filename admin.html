@@ -464,7 +464,7 @@ body{background:#f2f5f1}
  </div>
  </section>
    <section id="mediaLibraryPanel" class="dashboard-view">
-    <div class="overview-box"><h3>مكتبة الصور والفيديو</h3><p class="muted">استعرض الوسائط المرتبطة بالمقالات، وابحث بعنوان المادة أو صفِّ النتائج حسب النوع. لإضافة وسائط جديدة استخدم محرر المقال.</p><div class="media-library-tools"><input id="mediaSearch" type="search" placeholder="ابحث بعنوان المقال..." aria-label="البحث في مكتبة الوسائط"><select id="mediaTypeFilter" aria-label="تصفية نوع الوسائط"><option value="all">كل الوسائط</option><option value="صورة">الصور فقط</option><option value="فيديو">الفيديوهات فقط</option></select><select id="mediaMetadataFilter" aria-label="تصفية اكتمال البيانات"><option value="all">كل البيانات التحريرية</option><option value="missing">تحتاج بيانات</option><option value="complete">مكتملة البيانات</option></select><select id="mediaSort" aria-label="ترتيب الوسائط"><option value="popular">الأكثر استخدامًا</option><option value="rare">الأقل استخدامًا</option><option value="title">ترتيب الاسم</option><option value="type">ترتيب النوع</option></select><span id="mediaLibraryCount" class="muted" aria-live="polite">جارٍ تحميل الوسائط...</span><button type="button" class="secondary" id="refreshMediaLibraryBtn">تحديث المكتبة</button><button type="button" class="secondary" id="clearMediaFiltersBtn">مسح التصفية</button><button type="button" class="secondary" id="exportMediaLibraryBtn">تصدير فهرس المكتبة CSV</button></div><div id="mediaLibraryGrid" class="media-grid">جارٍ تحميل الوسائط...</div><div class="unused-media-panel"><div><h4>تنظيف مساحة التخزين</h4><p class="muted">افحص الملفات الموجودة في التخزين لاكتشاف الملفات التي لا ترتبط بأي مقال أو صورة داخل محتواه. لا يُحذف أي ملف إلا بعد تأكيدك.</p></div><button type="button" class="secondary" id="scanUnusedMediaBtn">فحص الوسائط غير المستخدمة</button><div class="unused-media-sort"><label for="unusedMediaSort">ترتيب الملفات:</label><select id="unusedMediaSort"><option value="newest">الأحدث رفعًا</option><option value="oldest">الأقدم رفعًا</option><option value="largest">الأكبر حجمًا</option><option value="smallest">الأصغر حجمًا</option></select></div><div id="unusedMediaResults" class="unused-media-results" aria-live="polite"></div></div></div>
+    <div class="overview-box"><h3>مكتبة الصور والفيديو</h3><p class="muted">استعرض الوسائط المرتبطة بالمقالات، وابحث بعنوان المادة أو صفِّ النتائج حسب النوع. لإضافة وسائط جديدة استخدم محرر المقال.</p><div class="media-library-tools"><input id="mediaSearch" type="search" placeholder="ابحث بعنوان المقال..." aria-label="البحث في مكتبة الوسائط"><select id="mediaTypeFilter" aria-label="تصفية نوع الوسائط"><option value="all">كل الوسائط</option><option value="صورة">الصور فقط</option><option value="فيديو">الفيديوهات فقط</option></select><select id="mediaMetadataFilter" aria-label="تصفية اكتمال البيانات"><option value="all">كل البيانات التحريرية</option><option value="missing">تحتاج بيانات</option><option value="complete">مكتملة البيانات</option></select><select id="mediaSort" aria-label="ترتيب الوسائط"><option value="popular">الأكثر استخدامًا</option><option value="rare">الأقل استخدامًا</option><option value="title">ترتيب الاسم</option><option value="type">ترتيب النوع</option><option value="needs">الأكثر احتياجًا لاستكمال البيانات</option></select><span id="mediaLibraryCount" class="muted" aria-live="polite">جارٍ تحميل الوسائط...</span><button type="button" class="secondary" id="refreshMediaLibraryBtn">تحديث المكتبة</button><button type="button" class="secondary" id="clearMediaFiltersBtn">مسح التصفية</button><button type="button" class="secondary" id="exportMediaLibraryBtn">تصدير فهرس المكتبة CSV</button></div><div id="mediaLibraryGrid" class="media-grid">جارٍ تحميل الوسائط...</div><div class="unused-media-panel"><div><h4>تنظيف مساحة التخزين</h4><p class="muted">افحص الملفات الموجودة في التخزين لاكتشاف الملفات التي لا ترتبط بأي مقال أو صورة داخل محتواه. لا يُحذف أي ملف إلا بعد تأكيدك.</p></div><button type="button" class="secondary" id="scanUnusedMediaBtn">فحص الوسائط غير المستخدمة</button><div class="unused-media-sort"><label for="unusedMediaSort">ترتيب الملفات:</label><select id="unusedMediaSort"><option value="newest">الأحدث رفعًا</option><option value="oldest">الأقدم رفعًا</option><option value="largest">الأكبر حجمًا</option><option value="smallest">الأصغر حجمًا</option></select></div><div id="unusedMediaResults" class="unused-media-results" aria-live="polite"></div></div></div>
    </section>
    <section id="editorialCalendarPanel" class="dashboard-view">
     <div class="overview-box">
@@ -735,6 +735,10 @@ function renderMediaLibrary(rows){
   if(sort==='rare')return a.count-b.count;
   if(sort==='title')return a.title.localeCompare(b.title,'ar');
   if(sort==='type')return a.type.localeCompare(b.type,'ar')||a.title.localeCompare(b.title,'ar');
+  if(sort==='needs'){
+   const score=m=>{const x=mediaMetadataMap.get(m.url)||{};return Number(!(x.editorial_title||'').trim())+Number(!(x.description||'').trim())+Number(!(Array.isArray(x.keywords)&&x.keywords.length));};
+   return score(b)-score(a)||a.title.localeCompare(b.title,'ar');
+  }
   return b.count-a.count||a.title.localeCompare(b.title,'ar');
  });
  const completed=media.filter(m=>{const x=mediaMetadataMap.get(m.url)||{};return Boolean((x.editorial_title||'').trim()&&(x.description||'').trim()&&Array.isArray(x.keywords)&&x.keywords.length);}).length;
@@ -747,6 +751,13 @@ function renderMediaLibrary(rows){
   const info=document.createElement('div');info.className='media-info';
   const meta=mediaMetadataMap.get(m.url)||{};
   const name=document.createElement('div');name.textContent=meta.editorial_title||m.title;
+  const missingFields=[];
+  if(!(meta.editorial_title||'').trim())missingFields.push('العنوان');
+  if(!(meta.description||'').trim())missingFields.push('الوصف');
+  if(!(Array.isArray(meta.keywords)&&meta.keywords.length))missingFields.push('الكلمات المفتاحية');
+  const metadataStatus=document.createElement('small');
+  metadataStatus.textContent=missingFields.length?'تحتاج استكمال: '+missingFields.join('، '):'✓ البيانات التحريرية مكتملة';
+  metadataStatus.style.cssText='display:inline-block;margin:6px 0;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:700;background:'+(missingFields.length?'#fff4df':'#e7f4e8')+';color:'+(missingFields.length?'#875b12':'#246333');
   const description=document.createElement('small');description.textContent=meta.description||'لا يوجد وصف تحريري بعد';description.style.cssText='display:block;margin:5px 0;color:#536451;line-height:1.6';
   const keywords=document.createElement('small');keywords.textContent=(meta.keywords||[]).length?'الكلمات المفتاحية: '+meta.keywords.join('، '):'';
   keywords.style.cssText='display:block;color:#8a6a22;font-size:11px;margin:4px 0';
@@ -772,7 +783,7 @@ function renderMediaLibrary(rows){
   const metadataButton=document.createElement('button');metadataButton.type='button';metadataButton.className='secondary';metadataButton.textContent='إضافة / تعديل البيانات';metadataButton.addEventListener('click',()=>editMediaMetadata(m));
   const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='نسخ الرابط';
   copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(m.url);copy.textContent='تم النسخ';}catch(e){const temp=document.createElement('textarea');temp.value=m.url;document.body.append(temp);temp.select();const ok=document.execCommand('copy');temp.remove();copy.textContent=ok?'تم النسخ':'انسخ الرابط من زر الفتح';}});
-  info.append(name,description,keywords,fileName,kind,document.createElement('br'),link,metadataButton,copy);card.append(info);grid.append(card);
+  info.append(name,metadataStatus,description,keywords,fileName,kind,document.createElement('br'),link,metadataButton,copy);card.append(info);grid.append(card);
  });
 }
 
