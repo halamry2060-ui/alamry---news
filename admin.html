@@ -1183,18 +1183,32 @@ async function toggleArticleHistory(articleId,articleTitle,host,button){
   return;
  }
  host.innerHTML='';
- const heading=document.createElement('strong');heading.textContent='سجل مراحل: '+(articleTitle||'المقال');
- host.append(heading);
- if(!data?.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='لا توجد تغييرات مسجلة لهذا المقال حتى الآن. ستُسجل التغييرات القادمة تلقائيًا.';host.append(empty);return;}
+ const heading=document.createElement('div');
+ heading.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px';
+ const title=document.createElement('strong');title.textContent='السجل الزمني: '+(articleTitle||'المقال');
+ const count=document.createElement('span');count.textContent=(data?.length||0)+' حركة';count.style.cssText='font-size:12px;color:#426044;background:#e6f0e3;padding:4px 9px;border-radius:20px';
+ heading.append(title,count);host.append(heading);
+ if(!data?.length){
+  const empty=document.createElement('p');empty.className='muted';empty.textContent='لا توجد تغييرات مسجلة لهذا المقال حتى الآن. ستظهر هنا تلقائيًا كل حركة تحرير أو تغيير في حالة النشر.';host.append(empty);return;
+ }
  const labels={draft:'مسودة',review:'قيد المراجعة',ready:'جاهز للنشر',published:'منشور'};
- data.forEach(item=>{
-  const line=document.createElement('div');line.style.cssText='padding:8px 0;border-bottom:1px solid #e3ebe1;font-size:13px;line-height:1.8';
-  const stageChange=(labels[item.previous_stage]||'—')+' ← '+(labels[item.new_stage]||'—');
-  const statusLabels={draft:'غير منشور',published:'منشور على الموقع'};
-  const statusChange=(statusLabels[item.previous_status]||'—')+' ← '+(statusLabels[item.new_status]||'—');
-  const date=item.changed_at?new Date(item.changed_at).toLocaleString('ar-EG'):'';
-  line.textContent=stageChange+' | حالة الموقع: '+statusChange+' | '+date;
-  host.append(line);
+ const statusLabels={draft:'غير منشور',published:'منشور على الموقع'};
+ data.forEach((item,index)=>{
+  const card=document.createElement('div');
+  card.style.cssText='position:relative;margin:0 0 10px 5px;padding:11px 13px 11px 15px;background:#fff;border:1px solid #e0e9dc;border-right:4px solid '+(item.new_status==='published'?'#1b5e20':'#d4af37')+';border-radius:9px;box-shadow:0 1px 3px rgba(0,0,0,.04)';
+  const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px';
+  const action=document.createElement('strong');
+  action.style.cssText='font-size:13px;color:#173f1b';
+  action.textContent=index===data.length-1?'تسجيل أولي للمقال':(item.previous_stage!==item.new_stage?'تغيير المرحلة التحريرية':'تحديث حالة المقال');
+  const date=document.createElement('time');date.style.cssText='font-size:11px;color:#667466';
+  date.textContent=item.changed_at?new Date(item.changed_at).toLocaleString('ar-EG'):'تاريخ غير متاح';
+  top.append(action,date);card.append(top);
+  const stage=document.createElement('div');stage.style.cssText='font-size:13px;line-height:1.8;color:#344534';
+  stage.textContent='المرحلة التحريرية: '+(labels[item.previous_stage]||'—')+'  ←  '+(labels[item.new_stage]||'—');
+  card.append(stage);
+  const status=document.createElement('div');status.style.cssText='font-size:12px;line-height:1.8;color:#657265';
+  status.textContent='النشر على الموقع: '+(statusLabels[item.previous_status]||'—')+'  ←  '+(statusLabels[item.new_status]||'—');
+  card.append(status);host.append(card);
  });
 }
 
