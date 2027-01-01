@@ -332,7 +332,7 @@ body{background:#f2f5f1}
   <h2>إدارة الأخبار والمقالات</h2>
   <div class="article-filters">
    <input id="articleSearch" type="search" placeholder="ابحث بعنوان الخبر أو الرابط المختصر...">
-   <select id="articleStatusFilter"><option value="all">كل الحالات</option><option value="published">منشور</option><option value="draft">مسودة / قيد المراجعة</option></select>
+   <select id="articleStatusFilter"><option value="all">كل الحالات</option><option value="published">منشور</option><option value="draft">مسودة</option></select>
    <select id="articleSort"><option value="newest">الأحدث أولًا</option><option value="oldest">الأقدم أولًا</option><option value="title">ترتيب العنوان</option></select>
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span id="articleResultCount" class="muted">—</span><div class="actions"><button type="button" class="secondary" id="exportArticlesBtn">تصدير CSV</button><button class="secondary" id="refreshBtn">تحديث القائمة</button></div></div>
@@ -561,7 +561,7 @@ function renderArticleList(){
   const title=document.createElement('strong');title.className='article-title';title.textContent=a.title||'بدون عنوان';
   const small=document.createElement('div');small.className='article-meta';
   const date=a.created_at?new Date(a.created_at).toLocaleDateString('ar-EG',{year:'numeric',month:'short',day:'numeric'}):'';
-  small.textContent=(a.status==='published'?'منشور':'مسودة / قيد المراجعة')+' • '+(a.categories?.name||'بدون تصنيف')+' • '+date+(a.video_url?' • فيديو':'')+(a.image_url?' • صورة':'');
+  small.textContent=(a.status==='published'?'منشور':'مسودة')+' • '+(a.categories?.name||'بدون تصنيف')+' • '+date+(a.video_url?' • فيديو':'')+(a.image_url?' • صورة':'');
   info.append(title,small);
   const actions=document.createElement('div');actions.className='actions';
   const edit=document.createElement('button');edit.className='secondary';edit.textContent='تحرير';edit.onclick=()=>{switchAdminView('articleEditorPanel');editArticle(a.id);};
