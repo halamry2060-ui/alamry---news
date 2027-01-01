@@ -669,10 +669,17 @@ function renderMediaLibrary(rows){
   });
  });
  const media=[...mediaMap.values()];
+ // اسم الملف المستخرج من الرابط لتسهيل البحث والتعرف على الوسائط.
+ media.forEach(m=>{
+  try{
+   const pathname=new URL(m.url).pathname;
+   m.fileName=decodeURIComponent(pathname.split('/').filter(Boolean).pop()||'ملف وسائط');
+  }catch(e){m.fileName='ملف وسائط';}
+ });
  const term=($('mediaSearch')?.value||'').trim().toLocaleLowerCase('ar');
  const type=$('mediaTypeFilter')?.value||'all',sort=$('mediaSort')?.value||'popular';
  const filtered=media.filter(m=>(type==='all'||m.type===type)&&
-  (m.title+' '+m.titles.join(' ')).toLocaleLowerCase('ar').includes(term));
+  (m.title+' '+m.titles.join(' ')+' '+m.fileName+' '+m.url).toLocaleLowerCase('ar').includes(term));
  filtered.sort((a,b)=>{
   if(sort==='rare')return a.count-b.count;
   if(sort==='title')return a.title.localeCompare(b.title,'ar');
@@ -687,6 +694,7 @@ function renderMediaLibrary(rows){
   else{const video=document.createElement('video');video.src=m.url;video.controls=true;video.preload='metadata';video.playsInline=true;video.style.cssText='width:100%;height:150px;object-fit:contain;background:#172018';card.append(video);}
   const info=document.createElement('div');info.className='media-info';
   const name=document.createElement('div');name.textContent=m.title;
+  const fileName=document.createElement('small');fileName.textContent='اسم الملف: '+m.fileName;fileName.style.cssText='display:block;direction:ltr;text-align:right;overflow-wrap:anywhere;color:#6b7568;margin:5px 0';
   const kind=document.createElement('small');kind.textContent=m.type+' • مستخدمة في '+m.count+' مقالات';
   const link=document.createElement('a');link.href=m.url;link.target='_blank';link.rel='noopener';link.textContent='فتح '+m.type;
   if(m.titles.length){
@@ -707,7 +715,7 @@ function renderMediaLibrary(rows){
   }
   const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='نسخ الرابط';
   copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(m.url);copy.textContent='تم النسخ';}catch(e){const temp=document.createElement('textarea');temp.value=m.url;document.body.append(temp);temp.select();const ok=document.execCommand('copy');temp.remove();copy.textContent=ok?'تم النسخ':'انسخ الرابط من زر الفتح';}});
-  info.append(name,kind,document.createElement('br'),link,copy);card.append(info);grid.append(card);
+  info.append(name,fileName,kind,document.createElement('br'),link,copy);card.append(info);grid.append(card);
  });
 }
 
