@@ -131,6 +131,22 @@ body{background:#f2f5f1}
 @media(max-width:900px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{position:static;padding:9px}.admin-nav{display:flex;overflow-x:auto;gap:6px}.admin-nav button{white-space:nowrap;width:auto;flex:0 0 auto}.sidebar-caption{display:none}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.admin-layout{padding:0 10px;margin:12px auto;gap:12px}.stat-card{padding:12px}.stat-card .stat-value{font-size:23px}.media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.media-card img{height:105px}.admin-topline h2{font-size:19px}}
 
+
+/* Editorial workflow and search */
+.article-filters{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(2,minmax(130px,.7fr));gap:9px;margin:14px 0}
+.article-list-card{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid #edf1ec}
+.article-list-card:last-child{border-bottom:0}
+.article-list-card .preview{width:92px;height:70px;object-fit:cover;border-radius:9px}
+.article-list-card .article-meta{font-size:11px;color:#7b897a;margin-top:5px;line-height:1.8}
+.article-list-card .article-title{font-size:14px;color:#203b24;line-height:1.6}
+.article-list-card .actions{margin:0;justify-content:flex-end}
+.editorial-check{background:#f7faf6;border:1px solid #e3ebe1;border-radius:12px;padding:13px;margin:12px 0}
+.editorial-check h3{font-size:14px;margin:0 0 8px}
+.editorial-check ul{margin:0;padding-right:20px;font-size:12px;line-height:2;color:#5f705f}
+.editorial-check .good{color:#1b6a2a}
+#articleQuality{font-size:12px;font-weight:700;margin-top:8px}
+@media(max-width:600px){.article-filters{grid-template-columns:1fr 1fr}.article-filters input{grid-column:1/-1}.article-list-card{grid-template-columns:68px minmax(0,1fr)}.article-list-card .preview{width:68px;height:58px}.article-list-card .actions{grid-column:1/-1;justify-content:flex-start}}
+
 </style>
 </head>
 
@@ -274,6 +290,7 @@ body{background:#f2f5f1}
    </div>
    <div id="richEditor" class="rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="ابدأ كتابة مقالك هنا..."></div>
   </div>
+  <div class="editorial-check"><h3>مراجعة جودة المادة قبل النشر</h3><ul id="qualityChecklist"><li>أدخل عنوانًا واضحًا ومحددًا.</li><li>أضف ملخصًا موجزًا للقارئ.</li><li>أضف صورة رئيسية مناسبة.</li><li>نظّم المحتوى بعناوين فرعية وفقرات.</li></ul><div id="articleQuality">قائمة المراجعة ستتحدث أثناء الكتابة.</div></div>
   <div class="preview-heading">معاينة مباشرة لشكل المقال</div><div id="articlePreview" class="article-preview" aria-live="polite">اكتب نص المقال لتظهر المعاينة هنا.</div>
   <p class="muted">حدد النص ثم استخدم أدوات التنسيق. يمكنك إدراج الصور داخل المقال وستظهر للزائر في موضعها.</p>
 
@@ -313,7 +330,12 @@ body{background:#f2f5f1}
  <section class="dashboard-view" id="articleListPanel">
  <div class="panel">
   <h2>إدارة الأخبار والمقالات</h2>
-  <button class="secondary" id="refreshBtn">تحديث القائمة</button>
+  <div class="article-filters">
+   <input id="articleSearch" type="search" placeholder="ابحث بعنوان الخبر أو الرابط المختصر...">
+   <select id="articleStatusFilter"><option value="all">كل الحالات</option><option value="published">منشور</option><option value="draft">مسودة / قيد المراجعة</option></select>
+   <select id="articleSort"><option value="newest">الأحدث أولًا</option><option value="oldest">الأقدم أولًا</option><option value="title">ترتيب العنوان</option></select>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span id="articleResultCount" class="muted">—</span><button class="secondary" id="refreshBtn">تحديث القائمة</button></div>
   <div id="articlesList">جارٍ تحميل المقالات...</div>
  </div>
  </section>
@@ -509,70 +531,44 @@ async function loadCategories(){
 }
 
 /* تحميل المقالات */
-async function loadArticles(){
- const box = $('articlesList');
- box.textContent = 'جارٍ تحميل المقالات...';
-
- const {data,error} = await db
- .from('articles')
- .select('id,title,slug,status,created_at,image_url,categories(name)')
- .order('created_at',{ascending:false});
-
- if(error){
-  box.textContent = 'تعذر تحميل المقالات: '+error.message;
-  return;
- }
- renderDashboardStats(data||[]);
- renderMediaLibrary(data||[]);
- 
- box.innerHTML = '';
-
- if(!data?.length){
-  box.textContent = 'لا توجد مقالات حتى الآن.';
-  return;
- }
-
- data.forEach(a=>{
-  const row = document.createElement('div');
-  row.className = 'article';
-
-  const info = document.createElement('div');
-  const title = document.createElement('strong');
-  title.textContent = a.title;
-
-  const small = document.createElement('small');
-  small.textContent =
-   (a.status==='published'?'منشور':'مسودة')+
-   ' • '+(a.categories?.name||'بدون تصنيف');
-
-  info.append(title,document.createElement('br'),small);
-
-  if(a.image_url){
-   const img = document.createElement('img');
-   img.className = 'preview';
-   img.src = a.image_url;
-   img.alt = '';
-   row.append(img);
-  }
-
-  const actions = document.createElement('div');
-  actions.className = 'actions';
-
-  const edit = document.createElement('button');
-  edit.className = 'secondary';
-  edit.textContent = 'تعديل';
-  edit.onclick = ()=>editArticle(a.id);
-
-  const del = document.createElement('button');
-  del.className = 'danger';
-  del.textContent = 'حذف';
-  del.onclick = ()=>deleteArticle(a.id,a.title);
-
+let newsroomArticles=[];
+function renderArticleList(){
+ const box=$('articlesList'),term=$('articleSearch').value.trim().toLocaleLowerCase('ar'),status=$('articleStatusFilter').value,sort=$('articleSort').value;
+ let rows=newsroomArticles.filter(a=>(status==='all'||a.status===status)&&(!term||String(a.title||'').toLocaleLowerCase('ar').includes(term)||String(a.slug||'').toLocaleLowerCase('ar').includes(term)));
+ if(sort==='oldest')rows.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+ else if(sort==='title')rows.sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'ar'));
+ else rows.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ $('articleResultCount').textContent='عرض '+rows.length+' من '+newsroomArticles.length+' مادة';
+ box.innerHTML='';
+ if(!rows.length){box.textContent=newsroomArticles.length?'لا توجد نتائج مطابقة لبحثك.':'لا توجد مقالات حتى الآن.';return;}
+ rows.forEach(a=>{
+  const row=document.createElement('div');row.className='article-list-card';
+  if(a.image_url){const img=document.createElement('img');img.className='preview';img.src=a.image_url;img.alt='';row.append(img);}
+  else{const placeholder=document.createElement('div');placeholder.className='preview';placeholder.style.cssText='width:92px;height:70px;border-radius:9px;background:#edf3eb;display:grid;place-items:center;color:#789078';placeholder.textContent='بدون صورة';row.append(placeholder);}
+  const info=document.createElement('div');
+  const title=document.createElement('strong');title.className='article-title';title.textContent=a.title||'بدون عنوان';
+  const small=document.createElement('div');small.className='article-meta';
+  const date=a.created_at?new Date(a.created_at).toLocaleDateString('ar-EG',{year:'numeric',month:'short',day:'numeric'}):'';
+  small.textContent=(a.status==='published'?'منشور':'مسودة / قيد المراجعة')+' • '+(a.categories?.name||'بدون تصنيف')+' • '+date+(a.video_url?' • فيديو':'')+(a.image_url?' • صورة':'');
+  info.append(title,small);
+  const actions=document.createElement('div');actions.className='actions';
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='تحرير';edit.onclick=()=>{switchAdminView('articleEditorPanel');editArticle(a.id);};
+  const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>deleteArticle(a.id,a.title);
   actions.append(edit,del);
-  row.append(info,actions);
-  box.append(row);
+  if(a.status==='published'&&a.slug){const open=document.createElement('button');open.className='secondary';open.textContent='عرض';open.onclick=()=>window.open('./?article='+encodeURIComponent(a.slug),'_blank','noopener');actions.append(open);}
+  row.append(info,actions);box.append(row);
  });
 }
+async function loadArticles(){
+ const box=$('articlesList');box.textContent='جارٍ تحميل المقالات...';
+ const {data,error}=await db.from('articles')
+  .select('id,title,slug,status,created_at,published_at,image_url,video_url,categories(name)')
+  .order('created_at',{ascending:false});
+ if(error){box.textContent='تعذر تحميل المقالات: '+error.message;return;}
+ newsroomArticles=data||[];
+ renderDashboardStats(newsroomArticles);renderMediaLibrary(newsroomArticles);renderArticleList();
+}
+['articleSearch','articleStatusFilter','articleSort'].forEach(id=>$(id).addEventListener(id==='articleSearch'?'input':'change',renderArticleList));
 
 /* إنشاء رابط مختصر غير مكرر */
 async function makeUniqueSlug(value, currentId=''){
@@ -728,6 +724,7 @@ async function editArticle(id){
 
  $('articleId').value = data.id;
  $('title').value = data.title;
+ updateArticleQuality();
  $('slug').value = data.slug;
  $('excerpt').value = data.excerpt || '';
  loadRichEditor(data.content || '');
@@ -763,7 +760,7 @@ function clearForm(){
  $('articleId').value = '';
 
  ['title','slug','excerpt','content','newCategory'].forEach(id=>$(id).value='');
- $('richEditor').innerHTML='';$('inlineArticleImage').value='';
+ $('richEditor').innerHTML='';$('inlineArticleImage').value='';updateArticleQuality();
 
  $('category').value = '';
  $('status').value = 'draft';
@@ -865,7 +862,22 @@ function restoreRichSelection(){
  }
 }
 function syncRichEditor(){$('content').value=cleanRichHtml($('richEditor').innerHTML);updateArticlePreview();}
-function updateArticlePreview(){const p=$('articlePreview');if(!p)return;const summary=$('excerpt').value.trim();p.innerHTML=(summary?'<div class="preview-lead">'+escapeRichText(summary)+'</div>':'')+(cleanRichHtml($('richEditor').innerHTML)||'اكتب نص المقال لتظهر المعاينة هنا.');}
+
+function updateArticleQuality(){
+ const title=$('title').value.trim(),excerpt=$('excerpt').value.trim(),html=$('richEditor').innerHTML||'',hasImage=!!$('image').files?.[0]||!!$('articleId').value,hasHeading=/<h[23][ >]/i.test(html),words=html.replace(/<[^>]*>/g,' ').trim().split(/\s+/).filter(Boolean).length;
+ const checks=[
+  [title.length>=25&&title.length<=90,'عنوان مناسب الطول (25–90 حرفًا)',title.length>0],
+  [excerpt.length>=70&&excerpt.length<=180,'ملخص واضح (70–180 حرفًا)',excerpt.length>0],
+  [hasImage,'صورة رئيسية للمادة',true],
+  [hasHeading,'عنوان فرعي واحد على الأقل',words>80],
+  [words>=250,'محتوى تحريري غني (250 كلمة أو أكثر)',words>0]
+ ];
+ const ul=$('qualityChecklist');ul.innerHTML='';
+ checks.forEach(([ok,label,applicable])=>{const li=document.createElement('li');li.textContent=(ok?'✓ ':'○ ')+label;li.className=ok?'good':'';if(!applicable)li.style.opacity='.6';ul.append(li);});
+ const passed=checks.filter(x=>x[0]).length;$('articleQuality').textContent='اجتاز '+passed+' من '+checks.length+' نقاط مراجعة تحريرية (إرشادية وليست شرطًا للحفظ).';
+}
+
+function updateArticlePreview(){const p=$('articlePreview');if(!p)return;updateArticleQuality();const summary=$('excerpt').value.trim();p.innerHTML=(summary?'<div class="preview-lead">'+escapeRichText(summary)+'</div>':'')+(cleanRichHtml($('richEditor').innerHTML)||'اكتب نص المقال لتظهر المعاينة هنا.');}
 function loadRichEditor(v){const x=String(v||''),isHtml=/<(p|div|h2|h3|ul|ol|li|blockquote|img|figure|strong|b|em|i|u|hr)\\b/i.test(x);$('richEditor').innerHTML=isHtml?cleanRichHtml(x):markdownEditor(x);richSavedRange=null;syncRichEditor();}
 document.querySelectorAll('.rich-toolbar button').forEach(b=>b.addEventListener('mousedown',e=>{if(e.button===0)e.preventDefault();}));
 $('richEditor').addEventListener('keyup',saveRichSelection);
@@ -877,7 +889,7 @@ $('richBlock').addEventListener('change',e=>{restoreRichSelection();document.exe
 $('richColor').addEventListener('mousedown',saveRichSelection);
 $('richColor').addEventListener('input',e=>{restoreRichSelection();document.execCommand('foreColor',false,e.target.value);saveRichSelection();syncRichEditor();});
 $('insertArticleLink').addEventListener('click',()=>{restoreRichSelection();const url=prompt('أدخل رابطًا يبدأ بـ https://');if(!url)return;if(!/^https:\\/\\//i.test(url)){message('appMsg','يجب أن يبدأ الرابط بـ https://');return;}document.execCommand('createLink',false,url);saveRichSelection();syncRichEditor();});
-$('richEditor').addEventListener('input',syncRichEditor);$('excerpt').addEventListener('input',updateArticlePreview);
+$('richEditor').addEventListener('input',()=>{syncRichEditor();updateArticleQuality();});$('excerpt').addEventListener('input',()=>{updateArticlePreview();updateArticleQuality();});$('title').addEventListener('input',updateArticleQuality);$('image').addEventListener('change',updateArticleQuality);
 $('insertArticleImage').addEventListener('click',()=>$('inlineArticleImage').click());
 $('inlineArticleImage').addEventListener('change',async e=>{
  const f=e.target.files?.[0];if(!f)return;
