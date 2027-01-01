@@ -1121,7 +1121,7 @@ async function loadPublishedArticles() {
           <div class="p-4 sm:p-5 flex-1 flex flex-col">
             <div class="text-xs text-gray-500 mb-3 flex items-center gap-2"><i class="fa-regular fa-calendar text-brand-gold"></i><span>${date || 'تقرير من العامري نيوز'}</span></div>
             <h3 class="news-card-title font-extrabold text-brand-greenDark text-base sm:text-lg leading-relaxed mb-3 group-hover:text-brand-green transition">${title}</h3>
-            <p class="news-card-summary text-sm text-gray-600 leading- looser mb-5 flex-1">${summary}</p>
+            <p class="news-card-summary text-sm text-gray-600 leading-relaxed mb-5 flex-1">${summary}</p>
             <button type="button" onclick="openArticleModalById('${articleId}')" class="w-full bg-brand-bg hover:bg-brand-green hover:text-white text-brand-green font-extrabold py-3 rounded-xl text-sm flex items-center justify-center gap-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-gold">
               <span>قراءة المقال كاملًا</span><i class="fa-solid fa-arrow-left text-xs"></i>
             </button>
