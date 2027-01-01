@@ -101,7 +101,7 @@ body{background:#f2f5f1}
 .admin-nav button:hover,.admin-nav button.active{background:#edf5ec;color:#14521c}
 .admin-nav button.active{box-shadow:inset -3px 0 #d4af37}
 .nav-symbol{width:22px;text-align:center;font-size:16px}
-.admin-main{min-width:0}
+.container.admin-container{max-width:none;margin:0;padding:0}.admin-container>#login,.admin-container>#recoveryPanel{max-width:520px;margin:30px auto}.admin-main{min-width:0}
 .admin-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 16px}
 .admin-topline h2{margin:0;font-size:22px;color:#1d3321}
 .admin-topline .muted{margin-top:3px}
@@ -144,7 +144,7 @@ body{background:#f2f5f1}
  <a href="./" target="_blank" rel="noopener">↗ عرض الموقع</a>
 </header>
 
-<main class="container">
+<main class="container admin-container">
 
 <!-- تسجيل الدخول -->
 <section id="login" class="panel">
