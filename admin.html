@@ -335,7 +335,7 @@ body{background:#f2f5f1}
    <select id="articleStatusFilter"><option value="all">كل الحالات</option><option value="published">منشور</option><option value="draft">مسودة / قيد المراجعة</option></select>
    <select id="articleSort"><option value="newest">الأحدث أولًا</option><option value="oldest">الأقدم أولًا</option><option value="title">ترتيب العنوان</option></select>
   </div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span id="articleResultCount" class="muted">—</span><button class="secondary" id="refreshBtn">تحديث القائمة</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span id="articleResultCount" class="muted">—</span><div class="actions"><button type="button" class="secondary" id="exportArticlesBtn">تصدير CSV</button><button class="secondary" id="refreshBtn">تحديث القائمة</button></div></div>
   <div id="articlesList">جارٍ تحميل المقالات...</div>
  </div>
  </section>
@@ -532,6 +532,18 @@ async function loadCategories(){
 
 /* تحميل المقالات */
 let newsroomArticles=[];
+
+function exportArticlesCsv(){
+ const rows=[['العنوان','الرابط المختصر','الحالة','التصنيف','تاريخ الإنشاء','صورة','فيديو']];
+ newsroomArticles.forEach(a=>rows.push([a.title||'',a.slug||'',a.status==='published'?'منشور':'مسودة',a.categories?.name||'',a.created_at||'',a.image_url?'نعم':'لا',a.video_url?'نعم':'لا']));
+ const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='alamry-news-editorial-report-'+new Date().toISOString().slice(0,10)+'.csv';
+ document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+ message('appMsg','تم تجهيز ملف تقرير المواد التحريرية للتنزيل.');
+}
+
 function renderArticleList(){
  const box=$('articlesList'),term=$('articleSearch').value.trim().toLocaleLowerCase('ar'),status=$('articleStatusFilter').value,sort=$('articleSort').value;
  let rows=newsroomArticles.filter(a=>(status==='all'||a.status===status)&&(!term||String(a.title||'').toLocaleLowerCase('ar').includes(term)||String(a.slug||'').toLocaleLowerCase('ar').includes(term)));
@@ -904,6 +916,7 @@ $('inlineArticleImage').addEventListener('change',async e=>{
 /* الأزرار */
 $('saveBtn').onclick = saveArticle;
 $('clearBtn').onclick = clearForm;
+$('exportArticlesBtn').onclick=exportArticlesCsv;
 $('refreshBtn').onclick = async()=>{
  await loadCategories();
  await loadArticles();
