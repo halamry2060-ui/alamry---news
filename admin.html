@@ -748,7 +748,7 @@ async function scanUnusedMedia(){
     row.append(details,del);out.append(row);
    });
   };
-  $('unusedMediaSort')?.addEventListener('change',()=>{sortItems();renderItems();});
+  if($('unusedMediaSort'))$('unusedMediaSort').onchange=()=>{sortItems();renderItems();};
   sortItems();renderItems();
  }catch(err){out.textContent='تعذر إكمال الفحص، ولم يتم حذف أي ملف: '+(err.message||'خطأ غير معروف');}
  finally{button.disabled=false;button.textContent='إعادة فحص الوسائط غير المستخدمة';}
