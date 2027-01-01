@@ -202,7 +202,7 @@ window.addEventListener('unhandledrejection', function(e) {
  autocomplete="current-password" placeholder="كلمة المرور">
 
  <div class="actions">
-  <button id="loginBtn">تسجيل الدخول</button>
+  <button id="loginBtn" type="button" onclick="document.getElementById(&quot;loginMsg&quot;).textContent=&quot;تم الضغط على الزر؛ يجري تشغيل تسجيل الدخول...&quot;">تسجيل الدخول</button>
   <button type="button" class="secondary" id="recoveryBtn">
    نسيت كلمة المرور؟
   </button>
@@ -865,7 +865,7 @@ function clearForm(){
 }
 
 /* تسجيل الدخول */
-$('loginBtn').onclick = async()=>{
+$('loginBtn').addEventListener('click', async()=>{
  message('loginMsg','جارٍ التحقق...');
 
  const {data,error} = await db.auth.signInWithPassword({
@@ -891,7 +891,7 @@ $('loginBtn').onclick = async()=>{
  }catch(e){
   message('loginMsg','تعذر التحقق من الصلاحية: '+e.message);
  }
-};
+});
 
 /* تسجيل الخروج */
 $('logoutBtn').onclick = async()=>{
