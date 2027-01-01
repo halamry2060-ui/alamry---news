@@ -10,7 +10,7 @@
  *
  * No service-role key is required or should ever be used here.
  */
-const SITE_URL = "https://halamry2060-ui.github.io/alamry---news/";
+const SITE_URL = "https://alamry---news.h-alamry2060.workers.dev/";
 
 function esc(value = "") {
   return String(value).replace(/[&<>"']/g, ch => ({
