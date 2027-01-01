@@ -546,6 +546,7 @@ body{background:#f2f5f1}
     <div class="overview-box">
      <h3>إدارة مهام غرفة الأخبار</h3>
      <p class="muted">أنشئ مهمة تحريرية، اربطها بمقال، وحدد المسؤول والموعد النهائي.</p>
+     <div id="editorialTaskAlerts" role="status" aria-live="polite" style="margin:12px 0"></div>
      <div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr))">
       <div class="stat-card"><div class="stat-label">كل المهام</div><div class="stat-value" id="taskCountAll">—</div></div>
       <div class="stat-card"><div class="stat-label">قيد التنفيذ</div><div class="stat-value" id="taskCountPending">—</div></div>
@@ -1279,6 +1280,21 @@ async function loadEditorialTasks(){
  const {data,error}=await db.from('alamry_editorial_tasks').select('*').order('created_at',{ascending:false}).limit(200);
  if(error){editorialTasksAvailable=false;host.textContent='تعذر تحميل المهام. تحقق من إعداد قاعدة البيانات. التفاصيل: '+error.message;$('taskCountAll').textContent='—';$('taskCountPending').textContent='—';$('taskCountDone').textContent='—';$('taskCountOverdue').textContent='—';return;}
  editorialTasksAvailable=true;const tasks=data||[];
+ const alertBox=$('editorialTaskAlerts');if(alertBox){
+  alertBox.innerHTML='';
+  const {data:{user:currentUser}}=await db.auth.getUser();
+  const email=(currentUser?.email||'').trim().toLowerCase();
+  const now=new Date();const startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const dueSoon=t=>t.task_status!=='done'&&t.due_date&&new Date(t.due_date+'T00:00:00')>=startToday&&new Date(t.due_date+'T00:00:00')<=new Date(startToday.getTime()+2*86400000);
+  const mine=tasks.filter(t=>email&&String(t.assignee_email||'').trim().toLowerCase()===email&&t.task_status!=='done');
+  const overdue=mine.filter(t=>t.due_date&&new Date(t.due_date+'T00:00:00')<startToday);
+  const soon=mine.filter(dueSoon);
+  const notices=[];
+  if(overdue.length)notices.push({title:'لديك مهام متأخرة',items:overdue,background:'#fff0ef',color:'#9b2520'});
+  if(soon.length)notices.push({title:'مواعيد تسليم قريبة خلال يومين',items:soon,background:'#fff7e8',color:'#80530d'});
+  if(!notices.length){const note=document.createElement('div');note.textContent=email?'لا توجد تنبيهات مهام عاجلة مرتبطة ببريد حسابك.':'تعذر تحديد بريد الحساب الحالي لعرض التنبيهات الشخصية.';note.style.cssText='padding:10px 12px;border-radius:9px;background:#f3f7f2;color:#526252;font-size:12px';alertBox.append(note);}
+  notices.forEach(group=>{const card=document.createElement('div');card.style.cssText='padding:11px 13px;margin:8px 0;border-radius:10px;background:'+group.background+';color:'+group.color;const heading=document.createElement('strong');heading.textContent=group.title+' ('+group.items.length+')';card.append(heading);group.items.forEach(t=>{const line=document.createElement('div');line.style.cssText='font-size:12px;margin-top:5px';line.textContent='• '+t.title+(t.due_date?' — موعد التسليم: '+t.due_date:'');card.append(line);});alertBox.append(card);});
+ }
  const today=new Date();today.setHours(0,0,0,0);
  const isOverdue=t=>t.task_status!=='done'&&t.due_date&&new Date(t.due_date+'T00:00:00')<today;
  $('taskCountAll').textContent=tasks.length;
