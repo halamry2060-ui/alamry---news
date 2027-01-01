@@ -637,9 +637,11 @@ function renderDashboardStats(rows){
 $('mediaSearch').addEventListener('input',()=>renderMediaLibrary(newsroomArticles));
 $('mediaTypeFilter').addEventListener('change',()=>renderMediaLibrary(newsroomArticles));
 $('mediaSort').addEventListener('change',()=>renderMediaLibrary(newsroomArticles));
+$('mediaMetadataFilter').addEventListener('change',()=>renderMediaLibrary(newsroomArticles));
 $('clearMediaFiltersBtn')?.addEventListener('click',()=>{
  $('mediaSearch').value='';
  $('mediaTypeFilter').value='all';
+ $('mediaMetadataFilter').value='all';
  $('mediaSort').value='popular';
  renderMediaLibrary(newsroomArticles);
  message('appMsg','تم إلغاء البحث والتصفية وإظهار جميع الوسائط.');
