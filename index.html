@@ -1396,7 +1396,7 @@ document.getElementById('share-message').textContent = '';
       try {
         const { data, error } = await newsDb
           .from('answered_consultations')
-          .select('ticket,name,gov,crop,question,answer,status,expert')
+          .select('ticket,name,gov,crop,question,answer,status,expert,created_at')
           .order('created_at', { ascending: false });
         if (error) throw error;
         consultations = (data || []).map(c => ({
