@@ -592,6 +592,35 @@
     </div>
   </section>
 
+  <!-- ================= PRIVATE CONSULTATION ADMIN ================= -->
+  <section id="consultation-admin" class="py-10 bg-white border-t border-brand-gold/30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-7">
+        <div class="flex items-center gap-3 mb-2">
+          <i class="fa-solid fa-user-shield text-brand-gold text-xl"></i>
+          <h2 class="text-xl font-black text-brand-green">إدارة الاستشارات — دخول المسؤول</h2>
+        </div>
+        <p class="text-sm text-gray-600 mb-5">هذه لوحة خاصة بفريق الإدارة. لا تظهر الاستشارات الواردة إلا بعد تسجيل دخول حساب مسؤول معتمد.</p>
+        <form id="admin-login-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="admin-email" type="email" required autocomplete="username" placeholder="البريد الإلكتروني للمسؤول" class="w-full bg-brand-bg border border-gray-300 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-green" />
+          <input id="admin-password" type="password" required autocomplete="current-password" placeholder="كلمة المرور" class="w-full bg-brand-bg border border-gray-300 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-brand-green" />
+          <button id="admin-login-button" type="submit" class="sm:col-span-2 bg-brand-green hover:bg-brand-greenDark text-white font-bold rounded-xl py-3">تسجيل الدخول</button>
+        </form>
+        <p id="admin-status" class="text-sm mt-3 text-gray-600" role="status"></p>
+        <div id="admin-workspace" class="hidden mt-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3 mb-4">
+            <h3 class="font-extrabold text-brand-green">الاستشارات قيد المراجعة</h3>
+            <div class="flex gap-2">
+              <button id="admin-refresh" type="button" class="px-4 py-2 rounded-lg bg-brand-bg text-brand-green font-bold text-sm">تحديث القائمة</button>
+              <button id="admin-logout" type="button" class="px-4 py-2 rounded-lg bg-red-50 text-red-700 font-bold text-sm">خروج</button>
+            </div>
+          </div>
+          <div id="admin-consultations-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= 7. VIDEOS & FIELD REPORTS ================= -->
   <section id="videos-section" class="py-12 bg-brand-greenDark text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
@@ -1423,6 +1452,122 @@ document.getElementById('share-message').textContent = '';
       await fetchAnsweredConsultations();
       this.disabled = false;
       this.textContent = 'تحديث الردود';
+    });
+
+    // --- Private consultation administration ---
+    const adminStatus = document.getElementById('admin-status');
+    const adminWorkspace = document.getElementById('admin-workspace');
+    const adminList = document.getElementById('admin-consultations-list');
+
+    function setAdminStatus(message, isError = false) {
+      adminStatus.textContent = message;
+      adminStatus.className = isError ? 'text-sm mt-3 text-red-700' : 'text-sm mt-3 text-gray-600';
+    }
+
+    async function loadAdminConsultations() {
+      adminList.innerHTML = '<p class="text-sm text-gray-500">جارٍ تحميل الاستشارات...</p>';
+      const { data, error } = await newsDb.rpc('admin_list_pending_consultations');
+      if (error) {
+        adminList.innerHTML = '';
+        setAdminStatus('تعذر تحميل الاستشارات: ' + error.message, true);
+        return;
+      }
+      if (!data || !data.length) {
+        adminList.innerHTML = '<div class="rounded-xl bg-brand-bg p-5 text-center text-sm text-gray-600">لا توجد استشارات معلقة حاليًا.</div>';
+        return;
+      }
+      adminList.innerHTML = data.map(item => `
+        <article class="border border-gray-200 rounded-xl p-4 space-y-3" data-consultation-id="${escapeHtml(item.id)}">
+          <div class="flex flex-wrap justify-between gap-2">
+            <strong class="text-brand-green">${escapeHtml(item.ticket)} — ${escapeHtml(item.name)}</strong>
+            <span class="text-xs text-gray-500">${escapeHtml(item.gov || '')} · ${escapeHtml(item.crop || '')}</span>
+          </div>
+          <p class="text-sm text-gray-700">${escapeHtml(item.question)}</p>
+          <p class="text-xs text-gray-600">وسيلة التواصل: <span dir="auto">${escapeHtml(item.contact)}</span></p>
+          <label class="block text-xs font-bold text-gray-700">اسم الخبير</label>
+          <input class="admin-expert w-full border border-gray-300 rounded-lg p-2 text-sm" value="الخبير الزراعي" />
+          <label class="block text-xs font-bold text-gray-700">نص الإجابة</label>
+          <textarea class="admin-answer w-full border border-gray-300 rounded-lg p-3 text-sm" rows="4" placeholder="اكتب الإجابة المعتمدة هنا..."></textarea>
+          <button type="button" class="admin-publish bg-brand-green text-white rounded-lg px-5 py-2.5 text-sm font-bold">اعتماد ونشر الإجابة</button>
+          <p class="admin-item-status text-xs text-gray-500" role="status"></p>
+        </article>`).join('');
+    }
+
+    document.getElementById('admin-login-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('admin-login-button');
+      button.disabled = true;
+      setAdminStatus('جارٍ التحقق من بيانات الدخول...');
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+      const { data, error } = await newsDb.auth.signInWithPassword({ email, password });
+      document.getElementById('admin-password').value = '';
+      button.disabled = false;
+      if (error) {
+        setAdminStatus('تعذر تسجيل الدخول. راجع البريد وكلمة المرور.', true);
+        return;
+      }
+      const { data: adminRecord, error: roleError } = await newsDb
+        .from('consultation_admins').select('user_id').eq('user_id', data.user.id).maybeSingle();
+      if (roleError || !adminRecord) {
+        await newsDb.auth.signOut();
+        setAdminStatus('تم تسجيل الدخول، لكن هذا الحساب غير معتمد كمسؤول.', true);
+        return;
+      }
+      adminWorkspace.classList.remove('hidden');
+      setAdminStatus('تم تسجيل الدخول بنجاح.');
+      await loadAdminConsultations();
+    });
+
+    document.getElementById('admin-refresh').addEventListener('click', loadAdminConsultations);
+    document.getElementById('admin-logout').addEventListener('click', async () => {
+      await newsDb.auth.signOut();
+      adminWorkspace.classList.add('hidden');
+      adminList.innerHTML = '';
+      setAdminStatus('تم تسجيل الخروج.');
+    });
+
+    adminList.addEventListener('click', async event => {
+      const button = event.target.closest('.admin-publish');
+      if (!button) return;
+      const card = button.closest('[data-consultation-id]');
+      const answer = card.querySelector('.admin-answer').value.trim();
+      const expert = card.querySelector('.admin-expert').value.trim();
+      const status = card.querySelector('.admin-item-status');
+      if (!answer || !expert) {
+        status.textContent = 'اكتب اسم الخبير والإجابة أولًا.';
+        status.className = 'admin-item-status text-xs text-red-700';
+        return;
+      }
+      button.disabled = true;
+      status.textContent = 'جارٍ اعتماد الإجابة...';
+      const { error } = await newsDb.rpc('publish_consultation_answer', {
+        p_id: card.dataset.consultationId,
+        p_answer: answer,
+        p_expert: expert
+      });
+      button.disabled = false;
+      if (error) {
+        status.textContent = 'تعذر النشر: ' + error.message;
+        status.className = 'admin-item-status text-xs text-red-700';
+        return;
+      }
+      status.textContent = 'تم اعتماد الإجابة ونشرها.';
+      status.className = 'admin-item-status text-xs text-emerald-700';
+      await loadAdminConsultations();
+      await fetchAnsweredConsultations();
+    });
+
+    // Restore an existing authenticated admin session after a page refresh.
+    newsDb.auth.getSession().then(async ({ data }) => {
+      if (!data.session) return;
+      const { data: adminRecord } = await newsDb.from('consultation_admins')
+        .select('user_id').eq('user_id', data.session.user.id).maybeSingle();
+      if (adminRecord) {
+        adminWorkspace.classList.remove('hidden');
+        setAdminStatus('تم استعادة جلسة المسؤول.');
+        await loadAdminConsultations();
+      }
     });
 
     function fileToCompressedDataUrl(file) {
