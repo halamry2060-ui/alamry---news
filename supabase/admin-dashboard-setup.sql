@@ -21,7 +21,7 @@ create policy "Admins can view their own admin record"
 
 -- Add the account you created. Replace ONLY the UUID text.
 insert into public.consultation_admins (user_id)
-values ('PASTE-ADMIN-USER-UUID-HERE'::uuid)
+values ('db0b0fbb-05d1-4a54-b321-ecc2fd752c7c'::uuid)
 on conflict (user_id) do nothing;
 
 -- Return pending consultations only to an authenticated administrator.
