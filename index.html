@@ -1344,9 +1344,8 @@ document.getElementById('share-message').textContent = '';
       }).join('');
     }
 
-    // --- Consultations: Google Sheets integration ---
-    // ضع هنا رابط Web App المنشور من Google Apps Script وينتهي عادةً بـ /exec
-    const GOOGLE_SHEET_URL = '';
+    // --- Consultations: Supabase integration ---
+    // الاستشارات الخاصة لا تُقرأ من المتصفح؛ المعروض للعامة هو الردود المعتمدة فقط.
     let selectedImageFiles = [];
     let consultationCache = [];
 
@@ -1394,22 +1393,17 @@ document.getElementById('share-message').textContent = '';
     }
 
     async function fetchAnsweredConsultations() {
-      if (!GOOGLE_SHEET_URL) {
-        setConsultStatus('لم يتم ربط Google Sheets بعد. أضف رابط Web App في GOOGLE_SHEET_URL.', true);
-        return false;
-      }
       try {
-        const response = await fetch(GOOGLE_SHEET_URL, { method: 'GET', cache: 'no-store' });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const payload = await response.json();
-        const rows = Array.isArray(payload) ? payload : (payload.consultations || payload.data || []);
-        if (!Array.isArray(rows)) throw new Error('صيغة البيانات الراجعة غير صحيحة');
-        consultations = rows.filter(c => c && c.answer && (c.status === 'تمت الإجابة' || c.status === 'Answered'))
-          .map(c => ({
-            ticket: c.ticket || c.ticketNumber || '', name: c.name || '', gov: c.gov || '',
-            crop: c.crop || '', question: c.question || c.desc || '', answer: c.answer || '',
-            status: c.status || 'تمت الإجابة', expert: c.expert || 'الخبير الزراعي'
-          }));
+        const { data, error } = await newsDb
+          .from('answered_consultations')
+          .select('ticket,name,gov,crop,question,answer,status,expert')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        consultations = (data || []).map(c => ({
+          ticket: c.ticket || '', name: c.name || '', gov: c.gov || '',
+          crop: c.crop || '', question: c.question || '', answer: c.answer || '',
+          status: c.status || 'تمت الإجابة', expert: c.expert || 'الخبير الزراعي'
+        }));
         renderConsultations(document.getElementById('consult-search').value);
         setConsultStatus(`تم جلب ${consultations.length} استشارة معتمدة. آخر تحديث: ${new Date().toLocaleTimeString('ar-EG')}`);
         const countEl = document.getElementById('hero-consult-count');
@@ -1417,7 +1411,7 @@ document.getElementById('share-message').textContent = '';
         return true;
       } catch (error) {
         console.error('Consultations refresh failed:', error);
-        setConsultStatus('تعذر جلب الردود. تحقق من رابط Apps Script وصلاحية النشر واتصال الإنترنت.', true);
+        setConsultStatus('تعذر تحميل الردود حاليًا. تأكد من تنفيذ إعداد قاعدة البيانات في Supabase.', true);
         return false;
       }
     }
@@ -1490,8 +1484,8 @@ document.getElementById('share-message').textContent = '';
 
     document.getElementById('expert-form').addEventListener('submit', async e => {
       e.preventDefault();
-      if (!GOOGLE_SHEET_URL) {
-        alert('لم يتم إعداد رابط قاعدة البيانات بعد. لم تُرسل الاستشارة.');
+      if (selectedImageFiles.length) {
+        alert('إرسال الصور يحتاج إعداد مساحة تخزين آمنة منفصلة. أرسل الاستشارة النصية الآن دون صور، وسيتم تفعيل رفع الصور في مرحلة تالية.');
         return;
       }
       const button = e.target.querySelector('button[type="submit"]');
@@ -1499,37 +1493,28 @@ document.getElementById('share-message').textContent = '';
       button.disabled = true;
       button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جارٍ إرسال الاستشارة...</span>';
       try {
-        const images = await Promise.all(selectedImageFiles.map(fileToCompressedDataUrl));
         const ticket = makeTicketNumber();
-        const body = {
-          ticket, timestamp: new Date().toISOString(),
+        const { error } = await newsDb.from('consultations').insert({
+          ticket,
           name: document.getElementById('exp-name').value.trim(),
           contact: document.getElementById('exp-contact').value.trim(),
           gov: document.getElementById('exp-gov').value,
           crop: document.getElementById('exp-crop').value,
-          desc: document.getElementById('exp-desc').value.trim(),
-          images
-        };
-        const response = await fetch(GOOGLE_SHEET_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(body)
+          question: document.getElementById('exp-desc').value.trim()
         });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const result = await response.json();
-        if (!result || result.success !== true) throw new Error(result?.message || 'لم يؤكد الخادم حفظ الاستشارة');
+        if (error) throw error;
         document.getElementById('ticket-number').textContent = ticket;
         document.getElementById('expert-success').classList.remove('hidden');
-        document.getElementById('expert-success').querySelector('.font-extrabold').textContent = 'تم استلام الاستشارة من الخادم بنجاح';
+        document.getElementById('expert-success').querySelector('.font-extrabold').textContent = 'تم استلام الاستشارة وحفظها بنجاح';
         document.getElementById('expert-success').querySelector('.text-xs').textContent = 'احتفظ برقم التذكرة لمتابعة الرد بعد اعتماده.';
         e.target.reset();
         selectedImageFiles = [];
         document.getElementById('image-preview-container').innerHTML = '';
         document.getElementById('upload-label-text').textContent = 'اضغط هنا لاختيار حتى 3 صور من الهاتف أو الحاسوب';
-        setConsultStatus('تم إرسال الاستشارة بنجاح إلى قاعدة البيانات.');
+        setConsultStatus('تم حفظ الاستشارة في قاعدة البيانات.');
       } catch (error) {
         console.error('Consultation submit failed:', error);
-        alert('لم نتمكن من تأكيد حفظ الاستشارة. لم يتم عرض رقم تذكرة على أنه مسجل. حاول مرة أخرى بعد التحقق من الاتصال وإعداد Apps Script.');
+        alert('لم يتم تأكيد حفظ الاستشارة. تأكد من تنفيذ ملف إعداد قاعدة البيانات في Supabase ثم حاول مرة أخرى.');
       } finally {
         button.disabled = false;
         button.innerHTML = originalButton;
@@ -1610,13 +1595,33 @@ document.getElementById('share-message').textContent = '';
           '<div class="lg:col-span-4 flex flex-col gap-3">' + (side || '<div class="rounded-xl bg-white border border-gray-200 p-5 text-sm text-gray-500">تابع أحدث التقارير والأخبار الزراعية.</div>') + '</div>';
     }
 
-    // --- Newsletter Form ---
-    // Do not claim a subscription until a real mailing-list service is connected.
-    document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+    // --- Newsletter Form: Supabase ---
+    document.getElementById('newsletter-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const form = e.currentTarget;
+      const input = document.getElementById('newsletter-email');
       const message = document.getElementById('newsletter-msg');
-      message.textContent = 'خدمة الاشتراك قيد التجهيز. لم يتم تسجيل بريدك الإلكتروني بعد.';
-      message.classList.remove('hidden');
+      const button = form.querySelector('button[type="submit"]');
+      const originalButton = button.textContent;
+      const email = input.value.trim().toLowerCase();
+      button.disabled = true;
+      button.textContent = 'جارٍ تسجيل الاشتراك...';
+      try {
+        const { error } = await newsDb.from('newsletter_subscribers').insert({ email });
+        if (error && error.code !== '23505') throw error;
+        message.textContent = error ? 'هذا البريد مسجل بالفعل في النشرة الزراعية.' : 'تم تسجيل اشتراكك بنجاح. شكرًا لاهتمامك بالعامري نيوز.';
+        message.classList.remove('hidden');
+        message.classList.remove('text-red-300');
+        form.reset();
+      } catch (error) {
+        console.error('Newsletter subscription failed:', error);
+        message.textContent = 'تعذر تسجيل الاشتراك الآن. تأكد من إعداد قاعدة البيانات ثم حاول لاحقًا.';
+        message.classList.remove('hidden');
+        message.classList.add('text-red-300');
+      } finally {
+        button.disabled = false;
+        button.textContent = originalButton;
+      }
     });
 
       
